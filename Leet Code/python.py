@@ -1337,6 +1337,29 @@ class Node:
         self.val = int(x)
         self.next = next
         self.random = random
+# 138. Copy List with Random Pointer (https://leetcode.com/problems/copy-list-with-random-pointer/description/) - Medium - 2026-11-29 - 18m 50s [two-pass-hash]
+class Solution:
+    '''
+    Time Complexity: O(n)
+    Space Complexity: O(n), n is the number of nodes
+    Re-solve, A, no hint. Tried recursion first: it stored the copy only after recursing into
+    next and random, so a random pointer back to an ancestor recursed forever. Fix there is to
+    store copy before recursing; switched at 14m to two passes instead. 19m 10s with complexity.
+    '''
+    def copyRandomList(self, head: 'Optional[Node]') -> 'Optional[Node]':
+        copy = {None: None}
+        node = head
+        while node:
+            copy[node] = Node(node.val, None, None)
+            node = node.next
+        node = head
+        while node:
+            copy[node].next = copy[node.next]
+            copy[node].random = copy[node.random]
+            node = node.next
+        return copy[head]
+
+
 # 138. Copy List with Random Pointer (https://leetcode.com/problems/copy-list-with-random-pointer/description/) - Medium
 # Definition for a Node.
 # class Node:
