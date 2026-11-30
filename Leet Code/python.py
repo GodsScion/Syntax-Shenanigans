@@ -902,6 +902,27 @@ class Solution:
 
 ####### BINARY SEARCH #######
 
+# 704. Binary Search (https://leetcode.com/problems/binary-search/) - Easy - 2026-11-29 - 7m 31s [closed-interval]
+class Solution:
+    '''
+    Time Complexity: O(log n)
+    Space Complexity: O(1)
+    Re-solve, A. 2 of the 7 min went to writing and running edge-case tests; a dry run of
+    [5], target 5 and target 4 settles l <= r with m +/- 1 faster.
+    '''
+    def search(self, nums: list[int], target: int) -> int:
+        l, r = 0, len(nums) - 1
+        while l <= r:
+            m = (r + l) // 2
+            if nums[m] > target:
+                r = m - 1
+            elif nums[m] < target:
+                l = m + 1
+            else:
+                return m
+        return -1
+
+
 # 704. Binary Search (https://leetcode.com/problems/binary-search/) - Easy
 class Solution:
     '''
