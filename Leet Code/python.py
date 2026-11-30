@@ -126,6 +126,22 @@ class Solution:
         return None
 
 
+# 49. Group Anagrams (https://leetcode.com/problems/group-anagrams/description/) - Medium - 2026-11-29 - 4m 11s [sorted-key]
+class Solution:
+    '''
+    Time Complexity: O(n * k log k), sorting each word is k log k (said n log k: missed the k per word)
+    Space Complexity: O(n * k), every character is stored once in the groups
+    where n is the number of words, k the longest word. Re-solve, A.
+    Pitfall: ~1 min on the key. sorted(word) already takes a string; str.split('') raises ValueError.
+    '''
+    def groupAnagrams(self, strs: list[str]) -> list[list[str]]:
+        groups = {}
+        for word in strs:
+            key = "".join(sorted(word))
+            groups.setdefault(key, []).append(word)
+        return list(groups.values())
+
+
 # 49. Group Anagrams (https://leetcode.com/problems/group-anagrams/description/) - Medium [sorted-key]
 class Solution:
     def groupAnagrams(self, strs: List[str]) -> List[List[str]]:
