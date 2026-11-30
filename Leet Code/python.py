@@ -1026,6 +1026,32 @@ class Solution:
         return l
 
 
+# 981. Time Based Key-Value Store (https://leetcode.com/problems/time-based-key-value-store/description/) - Medium - 2026-11-29 - 6m 42s [bisect-right-minus-one]
+from bisect import bisect
+class TimeMap:
+    '''
+    Time Complexity: O(1) per set, O(log k) per get, where k is the values stored for that key
+    Space Complexity: O(n), n is the total set calls
+    Re-solve, A, no hint. On 11-18 missed it: bisect_right needs i - 1 and an i == 0 guard;
+    set timestamps strictly increase, so append keeps the list sorted.
+    '''
+
+    def __init__(self):
+        self.dict = dict()
+
+    def set(self, key: str, value: str, timestamp: int) -> None:
+        self.dict.setdefault(key, []).append((timestamp, value))
+
+    def get(self, key: str, timestamp: int) -> str:
+        if key not in self.dict:
+            return ""
+        values = self.dict[key]
+        i = bisect(values, timestamp, key=lambda x: x[0]) - 1
+        if i == -1:
+            return ""
+        return values[i][1]
+
+
 # 981. Time Based Key-Value Store (https://leetcode.com/problems/time-based-key-value-store/description/) - Medium
 from bisect import bisect, insort
 class TimeMap:
