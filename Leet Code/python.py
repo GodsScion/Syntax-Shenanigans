@@ -88,6 +88,22 @@ class Solution:
         return Counter(s) == Counter(t)
     
 
+# 1. Two Sum (https://leetcode.com/problems/two-sum/description/) - Easy - 2026-11-29 - 1m 52s [one-pass-hash]
+class Solution:
+    '''
+    Time Complexity: O(n)
+    Space Complexity: O(n)
+    Re-solve, A.
+    '''
+    def twoSum(self, nums: list[int], target: int) -> list[int]:
+        prev = {}
+        for i, n in enumerate(nums):
+            if target - n in prev:
+                return [i, prev[target - n]]
+            prev[n] = i
+        return None
+
+
 # 1. Two Sum (https://leetcode.com/problems/two-sum/description/) - Easy [one-pass-hash]
 class Solution:
     def twoSum(self, nums: List[int], target: int) -> List[int]:
