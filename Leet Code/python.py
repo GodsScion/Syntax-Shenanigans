@@ -1147,6 +1147,30 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 239. Sliding Window Maximum (https://leetcode.com/problems/sliding-window-maximum/) - Hard - 2026-12-02 - 14m 14s [heap-lazy-deletion]
+from heapq import heapify_max, heappush_max, heappop_max  # Python 3.14+; older: push (-num, i) on a min-heap
+
+class Solution:
+    '''
+    Time Complexity: O(n log n), stale entries pile up so the heap can reach n
+    Space Complexity: O(n)
+    C: optimal (monotonic deque) not recalled; heap version solved.
+    '''
+    def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
+        heap = []
+        for i in range(k):
+            heap.append((nums[i], i))
+        heapify_max(heap)
+        out = []
+        out.append(heap[0][0])
+        for i in range(k, len(nums)):
+            heappush_max(heap, (nums[i], i))
+            while heap[0][1] < i-k+1:
+                heappop_max(heap)
+            out.append(heap[0][0])
+        return out
+
+
 # 206. Reverse Linked List (https://leetcode.com/problems/reverse-linked-list/) - Easy - 2026-12-02 - 3m 44s [iterative]
 class Solution:
     '''
