@@ -1147,6 +1147,34 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 239. Sliding Window Maximum (https://leetcode.com/problems/sliding-window-maximum/) - Hard - 2026-12-02 [monotonic-deque]
+from collections import deque
+
+class Solution:
+    '''
+    Time Complexity: O(n), each index pushed and popped at most once
+    Space Complexity: O(k)
+    Deque holds decreasing values; compare and pop at the BACK (d[-1], pop), expire at the front.
+    C: bug was popping the front; fixed after the hint.
+    '''
+    def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
+        d = deque()
+        for i in range(k):
+            while d and nums[i] >= d[-1][0]:
+                d.pop()
+            d.append((nums[i], i))
+        out = []
+        out.append(d[0][0])
+        for i in range(k, len(nums)):
+            if d[0][1] < i-k+1:
+                d.popleft()
+            while d and nums[i] >= d[-1][0]:
+                d.pop()
+            d.append((nums[i], i))
+            out.append(d[0][0])
+        return out
+
+
 # 239. Sliding Window Maximum (https://leetcode.com/problems/sliding-window-maximum/) - Hard - 2026-12-02 - 14m 14s [heap-lazy-deletion]
 from heapq import heapify_max, heappush_max, heappop_max  # Python 3.14+; older: push (-num, i) on a min-heap
 
