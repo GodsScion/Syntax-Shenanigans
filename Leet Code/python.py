@@ -1147,6 +1147,24 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 206. Reverse Linked List (https://leetcode.com/problems/reverse-linked-list/) - Easy - 2026-12-02 - 3m 44s [iterative]
+class Solution:
+    '''
+    Time Complexity: O(n)
+    Space Complexity: O(1)
+    Re-solve, A.
+    '''
+    def reverseList(self, head: ListNode | None) -> ListNode | None:
+        node = head
+        prev = None
+        while node:
+            temp = node.next
+            node.next = prev
+            prev = node
+            node = temp
+        return prev
+
+
 # 206. Reverse Linked List (https://leetcode.com/problems/reverse-linked-list/) - Easy [iterative]
 # Definition for singly-linked list.
 # class ListNode:
