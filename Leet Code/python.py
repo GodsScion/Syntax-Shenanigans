@@ -1147,6 +1147,23 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 98. Validate Binary Search Tree (https://leetcode.com/problems/validate-binary-search-tree/) - Medium - 2026-12-03 - 7m 59s [dfs-bounds]
+class Solution:
+    '''
+    Time Complexity: O(n)
+    Space Complexity: O(h), h = height
+    A. float('-inf') / float('inf') bounds avoid depending on the value constraints.
+    '''
+    def isValidBST(self, root: TreeNode | None) -> bool:
+        def isValid(minAllowed, node, maxAllowed):
+            if not node:
+                return True
+            if not minAllowed < node.val < maxAllowed:
+                return False
+            return isValid(minAllowed, node.left, node.val) and isValid(node.val, node.right, maxAllowed)
+        return isValid(-2**31-1, root, 2**31)
+
+
 # 104. Maximum Depth of Binary Tree (https://leetcode.com/problems/maximum-depth-of-binary-tree/) - Easy - 2026-12-03 - 1m 39s [recursive-dfs]
 class Solution:
     '''
