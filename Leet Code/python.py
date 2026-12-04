@@ -1147,6 +1147,32 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 200. Number of Islands (https://leetcode.com/problems/number-of-islands/) - Medium - 2026-12-03 - 4m 35s [grid-dfs]
+class Solution:
+    '''
+    Time Complexity: O(m*n)
+    Space Complexity: O(m*n) recursion stack worst case (all land)
+    A. Marks visited by overwriting '1' with int 1: mutates the input, say so or copy; deep grids can hit
+    Python's recursion limit, BFS with a deque avoids it.
+    '''
+    def numIslands(self, grid: List[List[str]]) -> int:
+        m,n = len(grid), len(grid[0])
+        def dfs(r,c):
+            if r >= m or r < 0 or c >= n or c < 0 or grid[r][c] != '1':
+                return 0
+            grid[r][c] = 1
+            dfs(r+1,c)
+            dfs(r-1,c)
+            dfs(r,c+1)
+            dfs(r,c-1)
+            return 1
+        count = 0
+        for i in range(m):
+            for j in range(n):
+                count += dfs(i,j)
+        return count
+
+
 # 98. Validate Binary Search Tree (https://leetcode.com/problems/validate-binary-search-tree/) - Medium - 2026-12-03 - 7m 59s [dfs-bounds]
 class Solution:
     '''
