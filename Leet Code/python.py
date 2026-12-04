@@ -1147,6 +1147,27 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 3. Longest Substring Without Repeating Characters (https://leetcode.com/problems/longest-substring-without-repeating-characters/) - Medium - 2026-12-03 - 5m 1s [sliding-window]
+class Solution:
+    '''
+    Time Complexity: O(n), each char added and popped once
+    Space Complexity: O(min(n, m)), m = alphabet size
+    Re-solve, A.
+    '''
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        prev = {}
+        l = 0
+        m = 0
+        for i,c in enumerate(s):
+            if c in prev:
+                for x in range(l,prev[c]):
+                    prev.pop(s[x])
+                l = prev[c] + 1
+            prev[c] = i
+            m = max(m, i+1-l)
+        return m
+
+
 # 239. Sliding Window Maximum (https://leetcode.com/problems/sliding-window-maximum/) - Hard - 2026-12-02 [monotonic-deque]
 from collections import deque
 
