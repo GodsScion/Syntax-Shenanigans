@@ -1147,6 +1147,19 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 104. Maximum Depth of Binary Tree (https://leetcode.com/problems/maximum-depth-of-binary-tree/) - Easy - 2026-12-03 - 1m 39s [recursive-dfs]
+class Solution:
+    '''
+    Time Complexity: O(n), n = number of nodes
+    Space Complexity: O(h) recursion stack, h = height; O(n) worst case (skewed), O(log n) balanced
+    A.
+    '''
+    def maxDepth(self, root: TreeNode | None) -> int:
+        if not root:
+            return 0
+        return 1 + max(self.maxDepth(root.left),self.maxDepth(root.right))
+
+
 # 3. Longest Substring Without Repeating Characters (https://leetcode.com/problems/longest-substring-without-repeating-characters/) - Medium - 2026-12-03 - 5m 1s [sliding-window]
 class Solution:
     '''
