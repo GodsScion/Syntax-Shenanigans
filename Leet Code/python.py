@@ -1147,6 +1147,40 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 207. Course Schedule (https://leetcode.com/problems/course-schedule/) - Medium - 2026-12-04 - 25m 35s [dfs-cycle-detection]
+class Solution:
+    '''
+    Time Complexity: O(V + E), V = numCourses, E = len(prerequisites); memo (None) finishes each course once
+    Space Complexity: O(V + E), adjacency + recursion path
+    B: over 25 min; complexity first stated as O(p*p), the memo makes it linear.
+    '''
+    def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:
+        courses = dict()
+        visited = set()
+
+        for course, prereq in prerequisites:
+            courses.setdefault(course,[]).append(prereq)
+
+        def isDoable(course) -> bool:
+            if course in visited:
+                return False
+            if course not in courses or courses[course] == None:
+                return True
+            visited.add(course)
+            for prereq in courses[course]:
+                if not isDoable(prereq):
+                    return False
+            visited.discard(course)
+            courses[course] = None
+            return True
+
+        for course in courses:
+            if not isDoable(course):
+                return False
+
+        return True
+
+
 # 239. Sliding Window Maximum (https://leetcode.com/problems/sliding-window-maximum/) - Hard - 2026-12-04 - 6m 35s [monotonic-deque]
 from collections import deque
 
