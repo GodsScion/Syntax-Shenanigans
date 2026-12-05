@@ -15,7 +15,7 @@ import {
   type CourseData,
 } from './course.ts';
 
-const intervals = { A: [14, 60], B: [7, 30], C: [2, 7, 30] };
+const intervals = { A: [14, 60], B: [7, 30], C: [2, 7, 30], D: [1, 3, 7, 30] };
 const data: CourseData = {
   weeks: 3,
   newByWeekday: [2, 1, 2, 1, 1, 3, 0],
@@ -34,7 +34,7 @@ test('validation rejects every malformed field', () => {
     { ...good, start: '2027-02-31' },
     { ...good, v: 2 },
     { ...good, items: { 'x:1': { hist: [] } } },
-    { ...good, items: { 'p:1': { hist: [{ d: MON, g: 'D' }] } } },
+    { ...good, items: { 'p:1': { hist: [{ d: MON, g: 'E' }] } } },
     { ...good, items: { 'p:1': { done: 'soon', hist: [] } } },
     { ...good, log: { [MON]: { plan: ['p:1', 'z:2'] } } },
     { ...good, log: { [MON]: { min: 1441 } } },
@@ -69,7 +69,20 @@ test('due dates count calendar days across DST', () => {
   p.items['p:1'].hist.push({ d: '2027-03-17', g: 'B' });
   assert.equal(dueDate(p.items['p:1'], intervals), '2027-04-16');
   p.items['p:1'].hist.push({ d: '2027-04-16', g: 'C' });
-  assert.equal(dueDate(p.items['p:1'], intervals), '2027-04-18', 'a drop restarts the schedule');
+  assert.equal(dueDate(p.items['p:1'], intervals), '2027-04-18', 'a change restarts the schedule');
+});
+
+test('grade D is valid, comes back next day, and any grade change restarts', () => {
+  const p = emptyProgress(MON);
+  markDone(p, 'p:1', MON, 'D');
+  assert.ok(isProgress(p));
+  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 1));
+  p.items['p:1'].hist.push({ d: addDays(MON, 1), g: 'D' }, { d: addDays(MON, 4), g: 'D' });
+  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 11));
+  p.items['p:1'].hist.push({ d: addDays(MON, 11), g: 'C' });
+  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 13), 'D to C restarts at C');
+  p.items['p:1'].hist.push({ d: addDays(MON, 13), g: 'D' });
+  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 14), 'C to D restarts');
 });
 
 test('carry-over is capped, oldest first', () => {

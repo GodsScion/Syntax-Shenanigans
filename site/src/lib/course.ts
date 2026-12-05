@@ -7,7 +7,7 @@
  * Plan-only ids: `r:<leetcode id>` a due review, `q:<topic id>` a design quiz.
  */
 
-export type Grade = 'A' | 'B' | 'C';
+export type Grade = 'A' | 'B' | 'C' | 'D';
 export interface Attempt {
   d: string;
   g?: Grade;
@@ -48,7 +48,6 @@ export const MAX_IMPORT_BYTES = 1_000_000;
 export const MAX_NOTE = 2000;
 export const MAX_CARRY = 6;
 export const MINUTES = { p: 35, r: 10, d: 60, q: 20, m: 90 } as const;
-const RANK: Record<Grade, number> = { A: 3, B: 2, C: 1 };
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const PLAN_ID_RE = /^[prqdm]:\d+$/;
 const ITEM_ID_RE = /^[pdm]:\d+$/;
@@ -100,7 +99,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isAttempt(value: unknown): value is Attempt {
-  return isRecord(value) && isDay(value.d) && (value.g === undefined || value.g === 'A' || value.g === 'B' || value.g === 'C');
+  return isRecord(value) && isDay(value.d) && (value.g === undefined || (typeof value.g === 'string' && /^[ABCD]$/.test(value.g)));
 }
 
 function isItem(value: unknown): value is Item {
@@ -134,7 +133,8 @@ export function isProgress(value: unknown): value is Progress {
 
 /**
  * Next cold re-solve for a done, graded problem; undefined when not done, ungraded or retired.
- * The step advances on each attempt that holds or raises the grade and restarts on a drop.
+ * Same rule as the exporter's srs.py: the run of identical latest grades sets the step, so any
+ * change of grade restarts the schedule at that grade's first interval.
  */
 export function dueDate(item: Item | undefined, intervals: Record<Grade, number[]>): string | undefined {
   if (!item?.done) {
@@ -144,13 +144,13 @@ export function dueDate(item: Item | undefined, intervals: Record<Grade, number[
   if (graded.length === 0) {
     return undefined;
   }
-  let step = 0;
-  for (let i = 1; i < graded.length; i++) {
-    step = RANK[graded[i].g!] < RANK[graded[i - 1].g!] ? 0 : step + 1;
-  }
   const last = graded[graded.length - 1];
+  let run = 0;
+  for (let i = graded.length - 1; i >= 0 && graded[i].g === last.g; i--) {
+    run++;
+  }
   const gaps = intervals[last.g!];
-  return step < gaps.length ? addDays(last.d, gaps[step]) : undefined;
+  return run <= gaps.length ? addDays(last.d, gaps[run - 1]) : undefined;
 }
 
 /** Ticks an item done on `day` with one attempt; a re-tick never adds a second one. */

@@ -225,6 +225,7 @@ const clientData = JSON.stringify({
                             <option>A</option>
                             <option>B</option>
                             <option>C</option>
+                            <option>D</option>
                           </select>
                           {lcUrl(p) && (
                             <a class="link-underline text-sm" href={lcUrl(p)} target="_blank" rel="noopener noreferrer">
@@ -494,7 +495,7 @@ const clientData = JSON.stringify({
       const select = document.createElement('select');
       select.className = 'field course-grade';
       select.setAttribute('aria-label', `Grade for ${name}`);
-      for (const g of ['', 'A', 'B', 'C']) {
+      for (const g of ['', 'A', 'B', 'C', 'D']) {
         select.add(new Option(g || 'Grade', g));
       }
       select.value = value;
