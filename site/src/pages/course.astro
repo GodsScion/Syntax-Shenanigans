@@ -130,7 +130,8 @@ const clientData = JSON.stringify({
               );
             })
           }
-          <span class="tl-here" id="tl-here" hidden><span class="tl-here-label tnum" id="tl-here-label" /></span>
+          <span class="tl-here" id="tl-here" hidden />
+          <span class="tl-here-label tnum" id="tl-here-label" hidden />
         </div>
       </div>
       <div class="mt-5 grid gap-3 sm:grid-cols-3">
@@ -600,13 +601,7 @@ const clientData = JSON.stringify({
           cell.removeAttribute('aria-current');
         }
       }
-      const here = $('tl-here');
-      const offset = daysBetween(state.start, today);
-      here.hidden = current < 1 || current > data.weeks;
-      if (!here.hidden) {
-        here.style.left = `calc(${(offset / 7 / data.weeks) * 100}% )`;
-        $('tl-here-label').textContent = `You are here · ${fmt.format(new Date(`${today}T00:00`))}`;
-      }
+      placeHere(current);
       let start = 1;
       data.phases.forEach((ph, i) => {
         const ids: string[] = [];
@@ -619,11 +614,37 @@ const clientData = JSON.stringify({
       $<HTMLInputElement>('start').value = state.start;
     }
 
+    /** Line through the bar at today's position; label centred above the phase row, kept inside the timeline. */
+    function placeHere(current: number) {
+      const line = $('tl-here');
+      const label = $('tl-here-label');
+      const show = current >= 1 && current <= data.weeks;
+      line.hidden = !show;
+      label.hidden = !show;
+      if (!show) {
+        return;
+      }
+      const cellEl = document.querySelector<HTMLElement>(`.tl-week[data-week="${current}"]`)!;
+      const seg = cellEl.querySelector<HTMLElement>('.tl-seg')!;
+      const x = cellEl.offsetLeft + (cellEl.offsetWidth * ((daysBetween(state.start, today) % 7) + 0.5)) / 7;
+      line.style.left = `${x}px`;
+      line.style.top = `${seg.offsetTop - 3}px`; // seg's offsetParent is .tl
+      line.style.height = `${seg.offsetHeight + 6}px`;
+      label.textContent = `You are here · ${fmt.format(new Date(`${today}T00:00`))}`;
+      const half = label.offsetWidth / 2;
+      const width = (label.offsetParent as HTMLElement).clientWidth;
+      label.style.left = `${Math.min(Math.max(x, half), width - half)}px`;
+    }
+    window.addEventListener('resize', () => placeHere(weekOf(state.start, today)));
+
     function scrollTimelineToNow() {
       const cell = document.querySelector<HTMLElement>('.tl-week[aria-current]');
       const box = $('tl-scroll');
       if (cell) {
-        box.scrollLeft = cell.offsetLeft - box.clientWidth / 2 + cell.offsetWidth / 2;
+        // Only scroll when the current week is off-screen, so the start (W1) is never clipped needlessly.
+        if (cell.offsetLeft + cell.offsetWidth > box.clientWidth) {
+          box.scrollLeft = cell.offsetLeft - box.clientWidth / 2 + cell.offsetWidth / 2;
+        }
       }
     }
 
