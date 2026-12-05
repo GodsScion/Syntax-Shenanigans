@@ -1,0 +1,1883 @@
+{
+ "version": 1,
+ "weeks": 18,
+ "newPerWeek": 10,
+ "newByWeekday": [
+  2,
+  1,
+  2,
+  1,
+  1,
+  3,
+  0
+ ],
+ "designDays": [
+  1,
+  3
+ ],
+ "phases": [
+  {
+   "name": "Screen-ready",
+   "bar": "Phone screens, online assessments and third-party screens: every core pattern touched, one design mock passes, one behavioral mock passes.",
+   "startWeek": 1,
+   "endWeek": 8,
+   "problems": 80,
+   "topics": 16
+  },
+  {
+   "name": "Most loops",
+   "bar": "Most onsite loops: 7 of the last 10 mocks pass, AI design topics started.",
+   "startWeek": 9,
+   "endWeek": 12,
+   "problems": 120,
+   "topics": 24
+  },
+  {
+   "name": "Any round",
+   "bar": "Any round, senior framing: the whole coding list, every design topic, depth quizzes and product drills graded A.",
+   "startWeek": 13,
+   "endWeek": 18,
+   "problems": 177,
+   "topics": 35
+  }
+ ],
+ "week": [
+  {
+   "day": "Mon, Wed",
+   "time": "75 min (2 h stretch)",
+   "what": "2 new problems, 2 cold reviews (~10 min each)"
+  },
+  {
+   "day": "Tue, Thu",
+   "time": "75 min (2 h stretch)",
+   "what": "1 design topic (60 min), 1 new problem, 2 reviews"
+  },
+  {
+   "day": "Fri",
+   "time": "75 min to 2 h",
+   "what": "1 new problem, cold reviews, design refreshers as 5-question quizzes"
+  },
+  {
+   "day": "Sat",
+   "time": "4.5 h",
+   "what": "A mock and its debrief, 3 new problems, one round drill"
+  },
+  {
+   "day": "Sun",
+   "time": "0 to 2 h",
+   "what": "Alternate weeks: due reviews and quizzes, or fully off"
+  }
+ ],
+ "session": [
+  "Timer: 25 min to solve, then 10 min of follow-ups (complexity, edge cases, one variant).",
+  "Read the constraints first and turn them into a target complexity.",
+  "Talk aloud the whole time, as if an interviewer is listening.",
+  "Write 3 tests first (example, edge, adversarial), then the code.",
+  "Do not mutate the inputs unless the problem says so.",
+  "State complexity with a size for every input dimension (n items of length k).",
+  "Recursion over anything that can cycle: mark visited before recursing, never after.",
+  "Stuck at 20 min: read the approach only, close it, write it yourself, grade C."
+ ],
+ "grades": {
+  "A": "Clean in 25 min with no hint.",
+  "B": "Solved, but over time or with one small hint.",
+  "C": "A big hint, 2+ hints, the solution read, or not solved. C is the floor."
+ },
+ "intervals": {
+  "A": [
+   14,
+   60
+  ],
+  "B": [
+   7,
+   30
+  ],
+  "C": [
+   2,
+   7,
+   30
+  ]
+ },
+ "reviewRule": "Re-solve cold after each interval; a lower grade restarts the schedule; past the last interval the problem is retired. More than 6 reviews due takes one new problem's slot.",
+ "mocks": [
+  "Coding: AI-assisted build, then explain every line, 60 min",
+  "Design: agent gateway, 45 min",
+  "Depth: AI platform voice drill",
+  "Coding: third-party screen style, 60 min",
+  "Full loop: 4 sessions back to back",
+  "Online assessment: 90 min, 4 levels",
+  "Design: 45 min",
+  "Coding: 45 min",
+  "Design: senior framing, 45 min",
+  "Coding: big-tech style, 45 min",
+  "Design: AI topic (31 to 34)",
+  "Behavioral: leadership round, 40 min",
+  "Coding: 45 min",
+  "Coding: AI-assisted build, then explain every line, 60 min",
+  "Design: agent gateway, 45 min",
+  "Depth: AI platform voice drill",
+  "Coding: third-party screen style, 60 min",
+  "Full loop: 4 sessions back to back"
+ ],
+ "tracks": [
+  {
+   "round": "Online assessment (progressive build)",
+   "how": "4 levels in 70 to 90 min; a full timed set every other Saturday, untimed level drills on Fridays."
+  },
+  {
+   "round": "Third-party technical screen",
+   "how": "One scenario built in 2 to 4 parts in 60 min; a mock in the Saturday rotation."
+  },
+  {
+   "round": "System design",
+   "how": "Two topics a week in the order below, a Friday quiz on each, a design mock most months."
+  },
+  {
+   "round": "AI depth",
+   "how": "Topics 31 to 34 (serving, retrieval, agents, evals) plus voice or text depth quizzes."
+  },
+  {
+   "round": "AI-assisted coding",
+   "how": "Build with an AI tool, then explain every line it wrote: why this structure, what breaks. Once a month."
+  },
+  {
+   "round": "Product thinking",
+   "how": "20 min a week: pick a feature, define users, metrics, trade-offs and failure modes."
+  },
+  {
+   "round": "Behavioral",
+   "how": "A story bank, 30 min on Saturdays, one story mock every two weeks."
+  }
+ ],
+ "problems": [
+  {
+   "id": 1,
+   "title": "Two Sum",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/two-sum/",
+   "week": 1
+  },
+  {
+   "id": 49,
+   "title": "Group Anagrams",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/group-anagrams/",
+   "week": 1
+  },
+  {
+   "id": 704,
+   "title": "Binary Search",
+   "pattern": "Binary search",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/binary-search/",
+   "week": 1
+  },
+  {
+   "id": 981,
+   "title": "Time Based Key Value Store",
+   "pattern": "Binary search",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/time-based-key-value-store/",
+   "week": 1
+  },
+  {
+   "id": 206,
+   "title": "Reverse Linked List",
+   "pattern": "Linked list",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/reverse-linked-list/",
+   "week": 1
+  },
+  {
+   "id": 138,
+   "title": "Copy List With Random Pointer",
+   "pattern": "Linked list",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/copy-list-with-random-pointer/",
+   "week": 1
+  },
+  {
+   "id": 3,
+   "title": "Longest Substring Without Repeating Characters",
+   "pattern": "Sliding window",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+   "week": 1
+  },
+  {
+   "id": 239,
+   "title": "Sliding Window Maximum",
+   "pattern": "Sliding window",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/sliding-window-maximum/",
+   "week": 1
+  },
+  {
+   "id": 104,
+   "title": "Maximum Depth of Binary Tree",
+   "pattern": "Trees",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+   "week": 1
+  },
+  {
+   "id": 98,
+   "title": "Validate Binary Search Tree",
+   "pattern": "Trees",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/validate-binary-search-tree/",
+   "week": 1
+  },
+  {
+   "id": 200,
+   "title": "Number of Islands",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-islands/",
+   "week": 2
+  },
+  {
+   "id": 207,
+   "title": "Course Schedule",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/course-schedule/",
+   "week": 2
+  },
+  {
+   "id": 15,
+   "title": "3Sum",
+   "pattern": "Two pointers",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/3sum/",
+   "week": 2
+  },
+  {
+   "id": 11,
+   "title": "Container With Most Water",
+   "pattern": "Two pointers",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/container-with-most-water/",
+   "week": 2
+  },
+  {
+   "id": 394,
+   "title": "Decode String",
+   "pattern": "Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/decode-string/",
+   "week": 2
+  },
+  {
+   "id": 735,
+   "title": "Asteroid Collision",
+   "pattern": "Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/asteroid-collision/",
+   "week": 2
+  },
+  {
+   "id": 56,
+   "title": "Merge Intervals",
+   "pattern": "Intervals",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/merge-intervals/",
+   "week": 2
+  },
+  {
+   "id": 253,
+   "title": "Meeting Rooms II",
+   "pattern": "Intervals",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/meeting-rooms-ii/",
+   "week": 2
+  },
+  {
+   "id": 146,
+   "title": "LRU Cache",
+   "pattern": "Design and practical",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/lru-cache/",
+   "week": 2
+  },
+  {
+   "id": 1146,
+   "title": "Snapshot Array",
+   "pattern": "Design and practical",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/snapshot-array/",
+   "week": 2
+  },
+  {
+   "id": 621,
+   "title": "Task Scheduler",
+   "pattern": "Heap",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/task-scheduler/",
+   "week": 3
+  },
+  {
+   "id": 355,
+   "title": "Design Twitter",
+   "pattern": "Heap",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/design-twitter/",
+   "week": 3
+  },
+  {
+   "id": 55,
+   "title": "Jump Game",
+   "pattern": "Greedy",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/jump-game/",
+   "week": 3
+  },
+  {
+   "id": 53,
+   "title": "Maximum Subarray",
+   "pattern": "Greedy",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/maximum-subarray/",
+   "week": 3
+  },
+  {
+   "id": 78,
+   "title": "Subsets",
+   "pattern": "Backtracking",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/subsets/",
+   "week": 3
+  },
+  {
+   "id": 39,
+   "title": "Combination Sum",
+   "pattern": "Backtracking",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/combination-sum/",
+   "week": 3
+  },
+  {
+   "id": 198,
+   "title": "House Robber",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/house-robber/",
+   "week": 3
+  },
+  {
+   "id": 5,
+   "title": "Longest Palindromic Substring",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-palindromic-substring/",
+   "week": 3
+  },
+  {
+   "id": 62,
+   "title": "Unique Paths",
+   "pattern": "DP 2-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/unique-paths/",
+   "week": 3
+  },
+  {
+   "id": 1143,
+   "title": "Longest Common Subsequence",
+   "pattern": "DP 2-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-common-subsequence/",
+   "week": 3
+  },
+  {
+   "id": 743,
+   "title": "Network Delay Time",
+   "pattern": "Shortest path",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/network-delay-time/",
+   "week": 4
+  },
+  {
+   "id": 1091,
+   "title": "Shortest Path in Binary Matrix",
+   "pattern": "Shortest path",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+   "week": 4
+  },
+  {
+   "id": 371,
+   "title": "Sum of Two Integers",
+   "pattern": "Bit manipulation",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/sum-of-two-integers/",
+   "week": 4
+  },
+  {
+   "id": 338,
+   "title": "Counting Bits",
+   "pattern": "Bit manipulation",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/counting-bits/",
+   "week": 4
+  },
+  {
+   "id": 547,
+   "title": "Number of Provinces",
+   "pattern": "Union-find",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/number-of-provinces/",
+   "week": 4
+  },
+  {
+   "id": 721,
+   "title": "Accounts Merge",
+   "pattern": "Union-find",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/accounts-merge/",
+   "week": 4
+  },
+  {
+   "id": 208,
+   "title": "Implement Trie Prefix Tree",
+   "pattern": "Trie",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+   "week": 4
+  },
+  {
+   "id": 212,
+   "title": "Word Search II",
+   "pattern": "Trie",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/word-search-ii/",
+   "week": 4
+  },
+  {
+   "id": 121,
+   "title": "Best Time to Buy And Sell Stock",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+   "week": 4
+  },
+  {
+   "id": 560,
+   "title": "Subarray Sum Equals K",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+   "week": 4
+  },
+  {
+   "id": 34,
+   "title": "Find First and Last Position",
+   "pattern": "Binary search",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/find-first-and-last-position/",
+   "week": 5
+  },
+  {
+   "id": 875,
+   "title": "Koko Eating Bananas",
+   "pattern": "Binary search",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/koko-eating-bananas/",
+   "week": 5
+  },
+  {
+   "id": 21,
+   "title": "Merge Two Sorted Lists",
+   "pattern": "Linked list",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+   "week": 5
+  },
+  {
+   "id": 23,
+   "title": "Merge K Sorted Lists",
+   "pattern": "Linked list",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/merge-k-sorted-lists/",
+   "week": 5
+  },
+  {
+   "id": 904,
+   "title": "Fruit Into Baskets",
+   "pattern": "Sliding window",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/fruit-into-baskets/",
+   "week": 5
+  },
+  {
+   "id": 424,
+   "title": "Longest Repeating Character Replacement",
+   "pattern": "Sliding window",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+   "week": 5
+  },
+  {
+   "id": 124,
+   "title": "Binary Tree Maximum Path Sum",
+   "pattern": "Trees",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+   "week": 5
+  },
+  {
+   "id": 543,
+   "title": "Diameter of Binary Tree",
+   "pattern": "Trees",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+   "week": 5
+  },
+  {
+   "id": 210,
+   "title": "Course Schedule II",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/course-schedule-ii/",
+   "week": 5
+  },
+  {
+   "id": 994,
+   "title": "Rotting Oranges",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rotting-oranges/",
+   "week": 5
+  },
+  {
+   "id": 42,
+   "title": "Trapping Rain Water",
+   "pattern": "Two pointers",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/trapping-rain-water/",
+   "week": 6
+  },
+  {
+   "id": 125,
+   "title": "Valid Palindrome",
+   "pattern": "Two pointers",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/valid-palindrome/",
+   "week": 6
+  },
+  {
+   "id": 20,
+   "title": "Valid Parentheses",
+   "pattern": "Stack",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/valid-parentheses/",
+   "week": 6
+  },
+  {
+   "id": 739,
+   "title": "Daily Temperatures",
+   "pattern": "Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/daily-temperatures/",
+   "week": 6
+  },
+  {
+   "id": 2402,
+   "title": "Meeting Rooms III",
+   "pattern": "Intervals",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/meeting-rooms-iii/",
+   "week": 6
+  },
+  {
+   "id": 57,
+   "title": "Insert Interval",
+   "pattern": "Intervals",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/insert-interval/",
+   "week": 6
+  },
+  {
+   "id": 706,
+   "title": "Design HashMap",
+   "pattern": "Design and practical",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/design-hashmap/",
+   "week": 6
+  },
+  {
+   "id": 1396,
+   "title": "Design Underground System",
+   "pattern": "Design and practical",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/design-underground-system/",
+   "week": 6
+  },
+  {
+   "id": 215,
+   "title": "Kth Largest Element In An Array",
+   "pattern": "Heap",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+   "week": 6
+  },
+  {
+   "id": 295,
+   "title": "Find Median From Data Stream",
+   "pattern": "Heap",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/find-median-from-data-stream/",
+   "week": 6
+  },
+  {
+   "id": 79,
+   "title": "Word Search",
+   "pattern": "Backtracking",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/word-search/",
+   "week": 7
+  },
+  {
+   "id": 70,
+   "title": "Climbing Stairs",
+   "pattern": "DP 1-D",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/climbing-stairs/",
+   "week": 7
+  },
+  {
+   "id": 322,
+   "title": "Coin Change",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/coin-change/",
+   "week": 7
+  },
+  {
+   "id": 190,
+   "title": "Reverse Bits",
+   "pattern": "Bit manipulation",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/reverse-bits/",
+   "week": 7
+  },
+  {
+   "id": 191,
+   "title": "Number of 1 Bits",
+   "pattern": "Bit manipulation",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/number-of-1-bits/",
+   "week": 7
+  },
+  {
+   "id": 211,
+   "title": "Design Add And Search Words Data Structure",
+   "pattern": "Trie",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
+   "week": 7
+  },
+  {
+   "id": 443,
+   "title": "String Compression",
+   "pattern": "Arrays and hashing",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/string-compression/",
+   "week": 7
+  },
+  {
+   "id": 347,
+   "title": "Top K Frequent Elements",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/top-k-frequent-elements/",
+   "week": 7
+  },
+  {
+   "id": 410,
+   "title": "Split Array Largest Sum",
+   "pattern": "Binary search",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/split-array-largest-sum/",
+   "week": 7
+  },
+  {
+   "id": 162,
+   "title": "Find Peak Element",
+   "pattern": "Binary search",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/find-peak-element/",
+   "week": 7
+  },
+  {
+   "id": 143,
+   "title": "Reorder List",
+   "pattern": "Linked list",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/reorder-list/",
+   "week": 8
+  },
+  {
+   "id": 141,
+   "title": "Linked List Cycle",
+   "pattern": "Linked list",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/linked-list-cycle/",
+   "week": 8
+  },
+  {
+   "id": 567,
+   "title": "Permutation In String",
+   "pattern": "Sliding window",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/permutation-in-string/",
+   "week": 8
+  },
+  {
+   "id": 76,
+   "title": "Minimum Window Substring",
+   "pattern": "Sliding window",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/minimum-window-substring/",
+   "week": 8
+  },
+  {
+   "id": 105,
+   "title": "Construct Binary Tree From Preorder And Inorder Traversal",
+   "pattern": "Trees",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+   "week": 8
+  },
+  {
+   "id": 102,
+   "title": "Binary Tree Level Order Traversal",
+   "pattern": "Trees",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+   "week": 8
+  },
+  {
+   "id": 127,
+   "title": "Word Ladder",
+   "pattern": "Graphs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/word-ladder/",
+   "week": 8
+  },
+  {
+   "id": 695,
+   "title": "Max Area of Island",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/max-area-of-island/",
+   "week": 8
+  },
+  {
+   "id": 84,
+   "title": "Largest Rectangle In Histogram",
+   "pattern": "Stack",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+   "week": 8
+  },
+  {
+   "id": 155,
+   "title": "Min Stack",
+   "pattern": "Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/min-stack/",
+   "week": 8
+  },
+  {
+   "id": 435,
+   "title": "Non Overlapping Intervals",
+   "pattern": "Intervals",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/non-overlapping-intervals/",
+   "week": 9
+  },
+  {
+   "id": 252,
+   "title": "Meeting Rooms",
+   "pattern": "Intervals",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/meeting-rooms/",
+   "week": 9
+  },
+  {
+   "id": 973,
+   "title": "K Closest Points to Origin",
+   "pattern": "Heap",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/k-closest-points-to-origin/",
+   "week": 9
+  },
+  {
+   "id": 152,
+   "title": "Maximum Product Subarray",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/maximum-product-subarray/",
+   "week": 9
+  },
+  {
+   "id": 213,
+   "title": "House Robber II",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/house-robber-ii/",
+   "week": 9
+  },
+  {
+   "id": 48,
+   "title": "Rotate Image",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/rotate-image/",
+   "week": 9
+  },
+  {
+   "id": 128,
+   "title": "Longest Consecutive Sequence",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-consecutive-sequence/",
+   "week": 9
+  },
+  {
+   "id": 33,
+   "title": "Search In Rotated Sorted Array",
+   "pattern": "Binary search",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+   "week": 9
+  },
+  {
+   "id": 153,
+   "title": "Find Minimum In Rotated Sorted Array",
+   "pattern": "Binary search",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+   "week": 9
+  },
+  {
+   "id": 19,
+   "title": "Remove Nth Node From End of List",
+   "pattern": "Linked list",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+   "week": 9
+  },
+  {
+   "id": 235,
+   "title": "Lowest Common Ancestor of a Binary Search Tree",
+   "pattern": "Trees",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+   "week": 10
+  },
+  {
+   "id": 236,
+   "title": "LCA of a Binary Tree",
+   "pattern": "Trees",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/lca-of-a-binary-tree/",
+   "week": 10
+  },
+  {
+   "id": 417,
+   "title": "Pacific Atlantic Water Flow",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+   "week": 10
+  },
+  {
+   "id": 133,
+   "title": "Clone Graph",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/clone-graph/",
+   "week": 10
+  },
+  {
+   "id": 300,
+   "title": "Longest Increasing Subsequence",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/longest-increasing-subsequence/",
+   "week": 10
+  },
+  {
+   "id": 139,
+   "title": "Word Break",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/word-break/",
+   "week": 10
+  },
+  {
+   "id": 380,
+   "title": "Insert Delete GetRandom O(1)",
+   "pattern": "Arrays and hashing",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/insert-delete-getrandom-o1/",
+   "week": 10
+  },
+  {
+   "id": 122,
+   "title": "Best Time to Buy And Sell Stock II",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/",
+   "week": 10
+  },
+  {
+   "id": 1011,
+   "title": "Capacity to Ship Packages Within D Days",
+   "pattern": "Binary search",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+   "week": 10
+  },
+  {
+   "id": 297,
+   "title": "Serialize And Deserialize Binary Tree",
+   "pattern": "Trees",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+   "week": 10
+  },
+  {
+   "id": 572,
+   "title": "Subtree of Another Tree",
+   "pattern": "Trees",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/subtree-of-another-tree/",
+   "week": 11
+  },
+  {
+   "id": 269,
+   "title": "Alien Dictionary",
+   "pattern": "Graphs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/alien-dictionary/",
+   "week": 11
+  },
+  {
+   "id": 323,
+   "title": "Number of Connected Components In An Undirected Graph",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/",
+   "week": 11
+  },
+  {
+   "id": 647,
+   "title": "Palindromic Substrings",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/palindromic-substrings/",
+   "week": 11
+  },
+  {
+   "id": 91,
+   "title": "Decode Ways",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/decode-ways/",
+   "week": 11
+  },
+  {
+   "id": 54,
+   "title": "Spiral Matrix",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/spiral-matrix/",
+   "week": 11
+  },
+  {
+   "id": 242,
+   "title": "Valid Anagram",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/valid-anagram/",
+   "week": 11
+  },
+  {
+   "id": 100,
+   "title": "Same Tree",
+   "pattern": "Trees",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/same-tree/",
+   "week": 11
+  },
+  {
+   "id": 230,
+   "title": "Kth Smallest Element In a Bst",
+   "pattern": "Trees",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+   "week": 11
+  },
+  {
+   "id": 261,
+   "title": "Graph Valid Tree",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/graph-valid-tree/",
+   "week": 11
+  },
+  {
+   "id": 217,
+   "title": "Contains Duplicate",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/contains-duplicate/",
+   "week": 12
+  },
+  {
+   "id": 238,
+   "title": "Product of Array Except Self",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/product-of-array-except-self/",
+   "week": 12
+  },
+  {
+   "id": 199,
+   "title": "Binary Tree Right Side View",
+   "pattern": "Trees",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+   "week": 12
+  },
+  {
+   "id": 226,
+   "title": "Invert Binary Tree",
+   "pattern": "Trees",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/invert-binary-tree/",
+   "week": 12
+  },
+  {
+   "id": 268,
+   "title": "Missing Number",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/missing-number/",
+   "week": 12
+  },
+  {
+   "id": 73,
+   "title": "Set Matrix Zeroes",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/set-matrix-zeroes/",
+   "week": 12
+  },
+  {
+   "id": 271,
+   "title": "Encode and Decode Strings",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/encode-and-decode-strings/",
+   "week": 12
+  },
+  {
+   "id": 36,
+   "title": "Valid Sudoku",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/valid-sudoku/",
+   "week": 12
+  },
+  {
+   "id": 41,
+   "title": "First Missing Positive",
+   "pattern": "Arrays and hashing",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/first-missing-positive/",
+   "week": 12
+  },
+  {
+   "id": 31,
+   "title": "Next Permutation",
+   "pattern": "Two pointers",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/next-permutation/",
+   "week": 12
+  },
+  {
+   "id": 167,
+   "title": "Two Sum II Input Array Is Sorted",
+   "pattern": "Two pointers",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+   "week": 13
+  },
+  {
+   "id": 209,
+   "title": "Minimum Size Subarray Sum",
+   "pattern": "Sliding window",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/minimum-size-subarray-sum/",
+   "week": 13
+  },
+  {
+   "id": 227,
+   "title": "Basic Calculator II",
+   "pattern": "Stack",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/basic-calculator-ii/",
+   "week": 13
+  },
+  {
+   "id": 150,
+   "title": "Evaluate Reverse Polish Notation",
+   "pattern": "Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+   "week": 13
+  },
+  {
+   "id": 4,
+   "title": "Median of Two Sorted Arrays",
+   "pattern": "Binary search",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+   "week": 13
+  },
+  {
+   "id": 74,
+   "title": "Search a 2D Matrix",
+   "pattern": "Binary search",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/search-a-2d-matrix/",
+   "week": 13
+  },
+  {
+   "id": 25,
+   "title": "Reverse Nodes In K Group",
+   "pattern": "Linked list",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+   "week": 13
+  },
+  {
+   "id": 2,
+   "title": "Add Two Numbers",
+   "pattern": "Linked list",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/add-two-numbers/",
+   "week": 13
+  },
+  {
+   "id": 110,
+   "title": "Balanced Binary Tree",
+   "pattern": "Trees",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/balanced-binary-tree/",
+   "week": 13
+  },
+  {
+   "id": 1448,
+   "title": "Count Good Nodes In Binary Tree",
+   "pattern": "Trees",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/count-good-nodes-in-binary-tree/",
+   "week": 13
+  },
+  {
+   "id": 1046,
+   "title": "Last Stone Weight",
+   "pattern": "Heap",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/last-stone-weight/",
+   "week": 14
+  },
+  {
+   "id": 703,
+   "title": "Kth Largest Element In a Stream",
+   "pattern": "Heap",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+   "week": 14
+  },
+  {
+   "id": 399,
+   "title": "Evaluate Division",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/evaluate-division/",
+   "week": 14
+  },
+  {
+   "id": 785,
+   "title": "Is Graph Bipartite",
+   "pattern": "Graphs",
+   "difficulty": null,
+   "url": "https://leetcode.com/problems/is-graph-bipartite/",
+   "week": 14
+  },
+  {
+   "id": 332,
+   "title": "Reconstruct Itinerary",
+   "pattern": "Advanced graphs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/reconstruct-itinerary/",
+   "week": 14
+  },
+  {
+   "id": 787,
+   "title": "Cheapest Flights Within K Stops",
+   "pattern": "Advanced graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+   "week": 14
+  },
+  {
+   "id": 131,
+   "title": "Palindrome Partitioning",
+   "pattern": "Backtracking",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/palindrome-partitioning/",
+   "week": 14
+  },
+  {
+   "id": 17,
+   "title": "Letter Combinations of a Phone Number",
+   "pattern": "Backtracking",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+   "week": 14
+  },
+  {
+   "id": 416,
+   "title": "Partition Equal Subset Sum",
+   "pattern": "DP 1-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/partition-equal-subset-sum/",
+   "week": 14
+  },
+  {
+   "id": 72,
+   "title": "Edit Distance",
+   "pattern": "DP 2-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/edit-distance/",
+   "week": 14
+  },
+  {
+   "id": 518,
+   "title": "Coin Change II",
+   "pattern": "DP 2-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/coin-change-ii/",
+   "week": 15
+  },
+  {
+   "id": 134,
+   "title": "Gas Station",
+   "pattern": "Greedy",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/gas-station/",
+   "week": 15
+  },
+  {
+   "id": 763,
+   "title": "Partition Labels",
+   "pattern": "Greedy",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/partition-labels/",
+   "week": 15
+  },
+  {
+   "id": 460,
+   "title": "LFU Cache",
+   "pattern": "Design",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/lfu-cache/",
+   "week": 15
+  },
+  {
+   "id": 45,
+   "title": "Jump Game II",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/jump-game-ii/",
+   "week": 15
+  },
+  {
+   "id": 7,
+   "title": "Reverse Integer",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/reverse-integer/",
+   "week": 15
+  },
+  {
+   "id": 853,
+   "title": "Car Fleet",
+   "pattern": "Stack",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/car-fleet/",
+   "week": 15
+  },
+  {
+   "id": 130,
+   "title": "Surrounded Regions",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/surrounded-regions/",
+   "week": 15
+  },
+  {
+   "id": 329,
+   "title": "Longest Increasing Path In a Matrix",
+   "pattern": "Graphs",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/",
+   "week": 15
+  },
+  {
+   "id": 1631,
+   "title": "Path with Minimum Effort",
+   "pattern": "Advanced graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/path-with-minimum-effort/",
+   "week": 15
+  },
+  {
+   "id": 1584,
+   "title": "Min Cost to Connect All Points",
+   "pattern": "Advanced graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/min-cost-to-connect-all-points/",
+   "week": 16
+  },
+  {
+   "id": 46,
+   "title": "Permutations",
+   "pattern": "Backtracking",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/permutations/",
+   "week": 16
+  },
+  {
+   "id": 90,
+   "title": "Subsets II",
+   "pattern": "Backtracking",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/subsets-ii/",
+   "week": 16
+  },
+  {
+   "id": 309,
+   "title": "Best Time to Buy And Sell Stock With Cooldown",
+   "pattern": "DP 2-D",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+   "week": 16
+  },
+  {
+   "id": 22,
+   "title": "Generate Parentheses",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/generate-parentheses/",
+   "week": 16
+  },
+  {
+   "id": 136,
+   "title": "Single Number",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/single-number/",
+   "week": 16
+  },
+  {
+   "id": 684,
+   "title": "Redundant Connection",
+   "pattern": "Graphs",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/redundant-connection/",
+   "week": 16
+  },
+  {
+   "id": 678,
+   "title": "Valid Parenthesis String",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/valid-parenthesis-string/",
+   "week": 16
+  },
+  {
+   "id": 51,
+   "title": "N Queens",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/n-queens/",
+   "week": 16
+  },
+  {
+   "id": 50,
+   "title": "Pow(x, n)",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/powx-n/",
+   "week": 16
+  },
+  {
+   "id": 202,
+   "title": "Happy Number",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/happy-number/",
+   "week": 17
+  },
+  {
+   "id": 66,
+   "title": "Plus One",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/plus-one/",
+   "week": 17
+  },
+  {
+   "id": 10,
+   "title": "Regular Expression Matching",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/regular-expression-matching/",
+   "week": 17
+  },
+  {
+   "id": 115,
+   "title": "Distinct Subsequences",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/distinct-subsequences/",
+   "week": 17
+  },
+  {
+   "id": 494,
+   "title": "Target Sum",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/target-sum/",
+   "week": 17
+  },
+  {
+   "id": 43,
+   "title": "Multiply Strings",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/multiply-strings/",
+   "week": 17
+  },
+  {
+   "id": 287,
+   "title": "Find The Duplicate Number",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/find-the-duplicate-number/",
+   "week": 17
+  },
+  {
+   "id": 40,
+   "title": "Combination Sum II",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/combination-sum-ii/",
+   "week": 17
+  },
+  {
+   "id": 846,
+   "title": "Hand of Straights",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/hand-of-straights/",
+   "week": 17
+  },
+  {
+   "id": 746,
+   "title": "Min Cost Climbing Stairs",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Easy",
+   "url": "https://leetcode.com/problems/min-cost-climbing-stairs/",
+   "week": 17
+  },
+  {
+   "id": 312,
+   "title": "Burst Balloons",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/burst-balloons/",
+   "week": 18
+  },
+  {
+   "id": 778,
+   "title": "Swim In Rising Water",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/swim-in-rising-water/",
+   "week": 18
+  },
+  {
+   "id": 97,
+   "title": "Interleaving String",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/interleaving-string/",
+   "week": 18
+  },
+  {
+   "id": 1851,
+   "title": "Minimum Interval to Include Each Query",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Hard",
+   "url": "https://leetcode.com/problems/minimum-interval-to-include-each-query/",
+   "week": 18
+  },
+  {
+   "id": 286,
+   "title": "Walls And Gates",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/walls-and-gates/",
+   "week": 18
+  },
+  {
+   "id": 1899,
+   "title": "Merge Triplets to Form Target Triplet",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/merge-triplets-to-form-target-triplet/",
+   "week": 18
+  },
+  {
+   "id": 2013,
+   "title": "Detect Squares",
+   "pattern": "NeetCode 150 gaps",
+   "difficulty": "Medium",
+   "url": "https://leetcode.com/problems/detect-squares/",
+   "week": 18
+  }
+ ],
+ "design": [
+  {
+   "id": 0,
+   "title": "The method and the numbers",
+   "summary": "A repeatable interview flow (requirements, estimates, API, design, deep dives) and the latency and capacity numbers worth memorising.",
+   "video": {
+    "label": "How to prepare",
+    "url": "https://www.youtube.com/watch?v=Ru54dxzCyD0"
+   },
+   "week": 1
+  },
+  {
+   "id": 1,
+   "title": "Rate limiter",
+   "summary": "Token bucket, sliding window and fixed window limiters, where to enforce them, and keeping counts consistent across nodes.",
+   "video": {
+    "label": "Distributed Rate Limiter",
+    "url": "https://www.youtube.com/watch?v=MIJFyUPG4Z4"
+   },
+   "week": 1
+  },
+  {
+   "id": 28,
+   "title": "News feed",
+   "summary": "Fan-out on write versus on read, celebrity accounts, ranking and pagination.",
+   "video": {
+    "label": "FB News Feed",
+    "url": "https://www.youtube.com/watch?v=Qj4-GruzyDU"
+   },
+   "week": 2
+  },
+  {
+   "id": 27,
+   "title": "Chat",
+   "summary": "Persistent connections, message ordering and delivery receipts, group chat and offline users.",
+   "video": {
+    "label": "Design WhatsApp",
+    "url": "https://www.youtube.com/watch?v=cr6p0n0N-VA"
+   },
+   "week": 2
+  },
+  {
+   "id": 16,
+   "title": "Distributed counters and top-K",
+   "summary": "Sharded counters, approximate counting (count-min sketch, HyperLogLog) and heavy hitters over time windows.",
+   "video": {
+    "label": "Top-K",
+    "url": "https://www.youtube.com/watch?v=y-tA2NW4LNY"
+   },
+   "week": 3
+  },
+  {
+   "id": 7,
+   "title": "Message queue and distributed log",
+   "summary": "Partitions, consumer groups, ordering, retention, and at-least-once versus exactly-once delivery.",
+   "video": {
+    "label": "Kafka deep dive",
+    "url": "https://www.youtube.com/watch?v=DU8o-OTeoCc"
+   },
+   "week": 3
+  },
+  {
+   "id": 4,
+   "title": "Distributed cache",
+   "summary": "Cache-aside versus write-through, eviction policies, hot keys, stampedes and invalidation.",
+   "video": {
+    "label": "Caching",
+    "url": "https://www.youtube.com/watch?v=1NngTUYPdpI"
+   },
+   "week": 4
+  },
+  {
+   "id": 33,
+   "title": "Agent platform and gateway",
+   "summary": "Tool calling, MCP, per-tenant auth, guardrails and budgets around an agent runtime.",
+   "video": null,
+   "week": 4
+  },
+  {
+   "id": 21,
+   "title": "Notification system and live comments",
+   "summary": "Fan-out to devices and channels, delivery guarantees, preferences and live streams of comments.",
+   "video": {
+    "label": "Live Comments",
+    "url": "https://www.youtube.com/watch?v=LjLx0fCd1k8"
+   },
+   "week": 5
+  },
+  {
+   "id": 6,
+   "title": "Distributed key-value store",
+   "summary": "Partitioning, replication, quorums, conflict resolution and the Dynamo-style write path.",
+   "video": {
+    "label": "DynamoDB deep dive",
+    "url": "https://www.youtube.com/watch?v=2X2SO3Y-af8"
+   },
+   "week": 5
+  },
+  {
+   "id": 26,
+   "title": "Ride hailing and geo search",
+   "summary": "Geo indexes (geohash, quadtree), location update rates and matching riders to drivers.",
+   "video": {
+    "label": "Design Uber",
+    "url": "https://www.youtube.com/watch?v=lsKU38RKQSo"
+   },
+   "week": 6
+  },
+  {
+   "id": 5,
+   "title": "Unique IDs and URL shortener",
+   "summary": "Snowflake-style IDs, base62 codes, collision handling and a read-heavy redirect path.",
+   "video": {
+    "label": "Design Bitly",
+    "url": "https://www.youtube.com/watch?v=iUU4O1sWtJA"
+   },
+   "week": 6
+  },
+  {
+   "id": 25,
+   "title": "File sync",
+   "summary": "Chunking and deduplication, change detection, conflict handling and syncing many devices.",
+   "video": {
+    "label": "Design Dropbox or Google Drive",
+    "url": "https://www.youtube.com/watch?v=_UZ1ngy-kOI"
+   },
+   "week": 7
+  },
+  {
+   "id": 31,
+   "title": "LLM serving and inference",
+   "summary": "GPU batching, KV cache, routing between models and keeping latency predictable under load.",
+   "video": null,
+   "week": 7
+  },
+  {
+   "id": 30,
+   "title": "Web crawler",
+   "summary": "Frontier queues, politeness, deduplication and crawling at scale without loops.",
+   "video": {
+    "label": "Web Crawler",
+    "url": "https://www.youtube.com/watch?v=krsuaUp__pM"
+   },
+   "week": 8
+  },
+  {
+   "id": 24,
+   "title": "Video upload and transcoding",
+   "summary": "Resumable uploads, a transcoding pipeline, adaptive bitrate and serving from a CDN.",
+   "video": {
+    "label": "Design YouTube",
+    "url": "https://www.youtube.com/watch?v=IUrQ5_g3XKs"
+   },
+   "week": 8
+  },
+  {
+   "id": 32,
+   "title": "RAG and retrieval",
+   "summary": "Embeddings, vector indexes, chunking, freshness and evaluating what was retrieved.",
+   "video": null,
+   "week": 9
+  },
+  {
+   "id": 22,
+   "title": "Ticketing and inventory reservation",
+   "summary": "Holding seats under contention, reservation expiry, and avoiding double booking.",
+   "video": {
+    "label": "Design Ticketmaster",
+    "url": "https://www.youtube.com/watch?v=fhdPyoO6aXI"
+   },
+   "week": 9
+  },
+  {
+   "id": 13,
+   "title": "Authorization system (Zanzibar)",
+   "summary": "Relationship-based access control, check latency at scale, and consistency tokens against stale permissions.",
+   "video": null,
+   "week": 10
+  },
+  {
+   "id": 3,
+   "title": "Consistent hashing, sharding and CAP",
+   "summary": "Spreading keys over nodes with minimal movement, picking shard keys, and the consistency trade-offs that follow.",
+   "video": {
+    "label": "Consistent hashing",
+    "url": "https://www.youtube.com/watch?v=vccwdhfqIrI"
+   },
+   "week": 10
+  },
+  {
+   "id": 2,
+   "title": "Load balancer (L4 and L7)",
+   "summary": "Connection versus request balancing, health checks, algorithms, and how balancers themselves stay available.",
+   "video": {
+    "label": "Networking essentials",
+    "url": "https://www.youtube.com/watch?v=SHkbPm1Wrno"
+   },
+   "week": 11
+  },
+  {
+   "id": 10,
+   "title": "Distributed job scheduler",
+   "summary": "Cron at scale: leasing jobs, retries, idempotency and not running a job twice.",
+   "video": null,
+   "week": 11
+  },
+  {
+   "id": 9,
+   "title": "Metrics and monitoring pipeline",
+   "summary": "Time-series storage, downsampling, high cardinality and alerting without paging on noise.",
+   "video": {
+    "label": "Time series databases",
+    "url": "https://www.youtube.com/watch?v=Qd76ZmfRs_Q"
+   },
+   "week": 12
+  },
+  {
+   "id": 8,
+   "title": "Big-data ingestion pipeline",
+   "summary": "Batch versus streaming, windows and watermarks, late data, and replaying a pipeline safely.",
+   "video": null,
+   "week": 12
+  },
+  {
+   "id": 34,
+   "title": "LLM evals and observability",
+   "summary": "Offline and online evals, LLM-as-judge, tracing and catching regressions before users do.",
+   "video": null,
+   "week": 13
+  },
+  {
+   "id": 23,
+   "title": "Payment ledger and subscription billing",
+   "summary": "Double-entry ledgers, idempotency keys, sagas versus two-phase commit, and reconciliation.",
+   "video": {
+    "label": "Distributed transactions: 2PC vs Saga",
+    "url": "https://www.youtube.com/watch?v=DOFflggE_0Q"
+   },
+   "week": 13
+  },
+  {
+   "id": 19,
+   "title": "Quota and usage metering",
+   "summary": "Accurate usage records for billing, idempotent ingestion and enforcing quotas without a hot path lookup.",
+   "video": null,
+   "week": 14
+  },
+  {
+   "id": 17,
+   "title": "Ad-click aggregation and frequency capping",
+   "summary": "Exactly-once-ish click counting, streaming aggregation and per-user caps at high write rates.",
+   "video": {
+    "label": "Ad Click Aggregator",
+    "url": "https://www.youtube.com/watch?v=Zcv_899yqhI"
+   },
+   "week": 14
+  },
+  {
+   "id": 18,
+   "title": "Watch progress and per-user state sync",
+   "summary": "Frequent small writes per user, last-writer-wins and resuming where you left off on any device.",
+   "video": null,
+   "week": 15
+  },
+  {
+   "id": 20,
+   "title": "Config push and feature flags",
+   "summary": "Versioned config, fast safe rollout, gradual percentages and rollback.",
+   "video": null,
+   "week": 15
+  },
+  {
+   "id": 14,
+   "title": "Coordination and consensus",
+   "summary": "Leader election, Raft in outline, leases and what a coordination service is for.",
+   "video": null,
+   "week": 16
+  },
+  {
+   "id": 15,
+   "title": "Blob storage and real-time fan-out",
+   "summary": "Chunked object storage with metadata separate from bytes, and pushing events to many live subscribers.",
+   "video": null,
+   "week": 16
+  },
+  {
+   "id": 12,
+   "title": "Search indexing",
+   "summary": "Inverted indexes, tokenising, ranking basics and keeping an index fresh as documents change.",
+   "video": {
+    "label": "Elasticsearch deep dive",
+    "url": "https://www.youtube.com/watch?v=PuZvF2EyfBM"
+   },
+   "week": 17
+  },
+  {
+   "id": 11,
+   "title": "CDN",
+   "summary": "Edge caching, cache keys, invalidation, origin shielding and routing users to a nearby edge.",
+   "video": null,
+   "week": 17
+  },
+  {
+   "id": 29,
+   "title": "Online judge and matching",
+   "summary": "Sandboxed code execution with queues, and a matching service for two-sided swipes.",
+   "video": {
+    "label": "Design LeetCode",
+    "url": "https://www.youtube.com/watch?v=1xHADtekTNg"
+   },
+   "week": 18
+  }
+ ]
+}
