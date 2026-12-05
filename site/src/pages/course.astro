@@ -10,7 +10,7 @@ import type { Difficulty } from '../lib/types.ts';
 // LeetCode number -> this site's solution page, when the repo already has one.
 const solved = new Map<number, string>();
 const leetcodeUrl = new Map<number, string>();
-const lcUrl = (p: { id: number; url: string }) => leetcodeUrl.get(p.id) ?? p.url;
+const lcUrl = (p: { id: number; url: string | null }) => leetcodeUrl.get(p.id) ?? p.url ?? '';
 for (const p of parseAll().problems) {
   if (typeof p.number === 'number' && !solved.has(p.number)) {
     solved.set(p.number, href(`/problems/${p.slug}/`));
@@ -209,9 +209,11 @@ const clientData = JSON.stringify({
                             <option>B</option>
                             <option>C</option>
                           </select>
-                          <a class="link-underline text-sm" href={lcUrl(p)} target="_blank" rel="noopener noreferrer">
+                          {lcUrl(p) && (
+                            <a class="link-underline text-sm" href={lcUrl(p)} target="_blank" rel="noopener noreferrer">
                             LeetCode <ExternalIcon />
                           </a>
+                          )}
                           {solved.has(p.id) && (
                             <a class="link-underline text-sm" href={solved.get(p.id)}>
                               Solution
@@ -525,11 +527,13 @@ const clientData = JSON.stringify({
           });
           li.append(select);
           const p = data.problems.find((x) => `p:${x.id}` === target)!;
-          const a = document.createElement('a');
-          a.className = 'link-underline text-sm';
-          a.href = p.s || p.u;
-          a.textContent = p.s ? 'Solution' : 'LeetCode';
-          li.append(a);
+          if (p.s || p.u) {
+            const a = document.createElement('a');
+            a.className = 'link-underline text-sm';
+            a.href = p.s || p.u;
+            a.textContent = p.s ? 'Solution' : 'LeetCode';
+            li.append(a);
+          }
         }
         box.addEventListener('change', () => {
           if (id[0] === 'r' || id[0] === 'q') {
