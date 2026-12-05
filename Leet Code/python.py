@@ -1152,7 +1152,8 @@ class Solution:
     '''
     Time Complexity: O(V + E), V = numCourses, E = len(prerequisites); memo (None) finishes each course once
     Space Complexity: O(V + E), adjacency + recursion path
-    B: over 25 min; complexity first stated as O(p*p), the memo makes it linear.
+    C (self-graded): two failed submits (no cycle check, then no discard off the path), over 25 min,
+    complexity first stated as O(p*p); the memo makes it linear.
     '''
     def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:
         courses = dict()
