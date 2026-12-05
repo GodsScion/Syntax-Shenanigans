@@ -42,8 +42,8 @@
  "reviewRule": "Re-solve cold after each interval; a lower grade restarts the schedule; past the last interval the problem is retired. More than 6 reviews due takes one new problem's slot.",
  "mocks": [
   "Coding: AI-assisted build, then explain every line, 60 min",
-  "Design: agent gateway, 45 min",
-  "Depth: AI platform voice drill",
+  "Design: an AI system topic, 45 min",
+  "Depth: technical deep-dive drill",
   "Coding: third-party screen style, 60 min",
   "Full loop: 4 sessions back to back",
   "Online assessment: 90 min, 4 levels",
@@ -55,8 +55,8 @@
   "Behavioral: leadership round, 40 min",
   "Coding: 45 min",
   "Coding: AI-assisted build, then explain every line, 60 min",
-  "Design: agent gateway, 45 min",
-  "Depth: AI platform voice drill",
+  "Design: an AI system topic, 45 min",
+  "Depth: technical deep-dive drill",
   "Coding: third-party screen style, 60 min",
   "Full loop: 4 sessions back to back"
  ],

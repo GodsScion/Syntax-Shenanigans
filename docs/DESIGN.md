@@ -122,3 +122,17 @@ writing HTML.
 Here, adding a solution is appending to `python.py` exactly as before. The site updates
 itself. CI runs `verify-parse` before every build, so a malformed header comment fails
 the workflow loudly instead of silently dropping a solution from the site.
+
+## The interview prep course (`/course/`)
+
+A second input, outside the solution files: `site/src/data/course.json`, written by an exporter in a private
+prep repo from its schedule (phases, weekly rules, coding order, design order, intervals). The JSON is
+committed, sanitized and denylist-tested at export, so the build stays offline and nothing private ships.
+The page links each problem to LeetCode and, through the same `parseAll()`, to this site's solution page.
+
+Progress is client-only: one versioned localStorage key (`course-progress-v1`), validated in full on load and
+on import (bad stored values are moved to a `-backup` key, never overwritten silently), exportable as JSON.
+The rules (daily plan from the weekday, carry-over capped at 6, alternate Sundays off, due reviews from
+grades and intervals, streak) live in `site/src/lib/course.ts` as pure functions with `npm test`
+(`node --test`, no dependency); `course.astro` only renders and stores. Today's plan is frozen on first
+view so the next day can roll its unfinished items forward; past unopened days are planned from the rule.
