@@ -1147,6 +1147,32 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 239. Sliding Window Maximum (https://leetcode.com/problems/sliding-window-maximum/) - Hard - 2026-12-04 - 6m 35s [monotonic-deque]
+from collections import deque
+
+class Solution:
+    '''
+    Time Complexity: O(n)
+    Space Complexity: O(k), the deque only holds indices inside the window
+    Cold re-solve, A.
+    '''
+    def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
+        q = deque()
+        for i in range(k):
+            while q and nums[i] > q[-1][0]:
+                q.pop()
+            q.append((nums[i],i))
+        out = [q[0][0]]
+        for i in range(k, len(nums)):
+            while q and nums[i] > q[-1][0]:
+                q.pop()
+            while q and q[0][1] < i+1-k:
+                q.popleft()
+            q.append((nums[i],i))
+            out.append(q[0][0])
+        return out
+
+
 # 200. Number of Islands (https://leetcode.com/problems/number-of-islands/) - Medium - 2026-12-03 - 4m 35s [grid-dfs]
 class Solution:
     '''
