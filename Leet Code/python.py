@@ -1147,6 +1147,25 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 11. Container With Most Water (https://leetcode.com/problems/container-with-most-water/) - Medium - 2026-12-05 - 6m 09s [two-pointers]
+class Solution:
+    '''
+    Time Complexity: O(n), each step moves one pointer inward
+    Space Complexity: O(1)
+    D: brute force O(n^2) in 3m 09s; linear version written after watching the solution.
+    Why it works: the shorter wall caps the area, so moving the taller one can never help.
+    '''
+    def maxArea(self, height: list[int]) -> int:
+        l, r = 0, len(height) - 1
+        ma = 0
+        while l < r:
+            ma = max((r - l) * min(height[l], height[r]), ma)
+            if height[l] > height[r]:
+                r -= 1
+            else:
+                l += 1
+        return ma
+
 # 15. 3Sum (https://leetcode.com/problems/3sum/) - Medium - 2026-12-05 - 18m 07s [two-pointers]
 class Solution:
     '''
