@@ -1147,6 +1147,37 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 207. Course Schedule (https://leetcode.com/problems/course-schedule/) - Medium - 2026-12-06 - 13m 34s [dfs-cycle-detection]
+class Solution:
+    '''
+    Time Complexity: O(V + E); this version only visits courses that appear in an edge, so O(E)
+    Space Complexity: O(E), adjacency lists + recursion path
+    B: cold review, no hint; a pre/prereq name mix-up found only by running.
+    '''
+    def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:
+        pre = dict()
+        for course, prereq in prerequisites:
+            pre.setdefault(course, []).append(prereq)
+        visited = set()
+
+        def isDoable(course):
+            if course in visited:
+                return False
+            if course not in pre or pre[course] == []:
+                return True
+            visited.add(course)
+            for prereq in pre[course]:
+                if not isDoable(prereq):
+                    return False
+            visited.remove(course)
+            pre[course] = []
+            return True
+
+        for course in pre:
+            if not isDoable(course):
+                return False
+        return True
+
 # 11. Container With Most Water (https://leetcode.com/problems/container-with-most-water/) - Medium - 2026-12-05 - 6m 09s [two-pointers]
 class Solution:
     '''
