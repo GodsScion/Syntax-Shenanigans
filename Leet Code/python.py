@@ -1147,6 +1147,32 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 15. 3Sum (https://leetcode.com/problems/3sum/) - Medium - 2026-12-06 - 8m 27s [two-pointers]
+class Solution:
+    '''
+    Time Complexity: O(n^2), sort then one two-pointer pass per negative
+    Space Complexity: O(n), Timsort buffer + result set
+    A: cold review, no hint; moves both pointers on a match.
+    '''
+    def threeSum(self, nums: list[int]) -> list[list[int]]:
+        nums.sort()
+        out = set()
+        z, p, n = bisect_left(nums, 0), bisect(nums, 0), len(nums)
+        if p - z > 2:
+            out.add((0, 0, 0))
+        for l in range(z):
+            m, r = l + 1, n - 1
+            while m < r:
+                if nums[l] + nums[m] + nums[r] > 0:
+                    r -= 1
+                elif nums[l] + nums[m] + nums[r] < 0:
+                    m += 1
+                else:
+                    out.add((nums[l], nums[m], nums[r]))
+                    m += 1
+                    r -= 1
+        return [list(x) for x in out]
+
 # 207. Course Schedule (https://leetcode.com/problems/course-schedule/) - Medium - 2026-12-06 - 13m 34s [dfs-cycle-detection]
 class Solution:
     '''
