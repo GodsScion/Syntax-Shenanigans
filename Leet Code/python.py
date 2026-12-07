@@ -1147,6 +1147,23 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 394. Decode String (https://leetcode.com/problems/decode-string/) - Medium - 2026-12-06 - 14m 59s [innermost-first-recursion]
+class Solution:
+    '''
+    Time Complexity: O(k * L), k = bracket pairs, L = output length; each decode rebuilds the string
+    Space Complexity: O(k * L) as recursion (each frame holds a string); a while loop makes it O(L)
+    A: own approach, no hint (looked up str.find/rfind syntax); expand the innermost bracket first.
+    '''
+    def decodeString(self, s: str) -> str:
+        if ']' not in s:
+            return s
+        closedBra = s.find(']')
+        openBra = s.rfind('[', 0, closedBra)
+        start = openBra
+        while start > 0 and s[start - 1] in "0123456789":
+            start -= 1
+        return self.decodeString(s[:start] + s[openBra + 1:closedBra] * int(s[start:openBra]) + s[closedBra + 1:])
+
 # 15. 3Sum (https://leetcode.com/problems/3sum/) - Medium - 2026-12-06 - 8m 27s [two-pointers]
 class Solution:
     '''
