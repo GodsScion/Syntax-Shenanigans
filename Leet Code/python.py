@@ -1147,6 +1147,30 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 735. Asteroid Collision (https://leetcode.com/problems/asteroid-collision/) - Medium - 2026-12-07 - 24m 43s [stack]
+class Solution:
+    '''
+    Time Complexity: O(n), each asteroid pushed and popped at most once
+    Space Complexity: O(n)
+    B: no hint; first version popped left-moving asteroids too (missing stack[-1] > 0), found by running.
+    '''
+    def asteroidCollision(self, asteroids: list[int]) -> list[int]:
+        stack = []
+        stack.append(asteroids[0])
+        for i in range(1, len(asteroids)):
+            if asteroids[i] > 0 or (stack and stack[-1] < 0):
+                stack.append(asteroids[i])
+            else:
+                while stack and stack[-1] > 0 and stack[-1] < -asteroids[i]:
+                    stack.pop()
+                if stack and stack[-1] == -asteroids[i]:
+                    stack.pop()
+                    continue
+                elif stack and stack[-1] > -asteroids[i]:
+                    continue
+                stack.append(asteroids[i])
+        return stack
+
 # 394. Decode String (https://leetcode.com/problems/decode-string/) - Medium - 2026-12-06 - 14m 59s [innermost-first-recursion]
 class Solution:
     '''
