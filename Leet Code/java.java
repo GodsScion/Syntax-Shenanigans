@@ -1505,6 +1505,31 @@ class Solution {
 
 
 
+    //#######  INTERVALS  #######//
+    // 56. Merge Intervals (https://leetcode.com/problems/merge-intervals/description/) - Medium - 2022-08-31 [sort-and-sweep, running min/max]
+    // Time O(n log n), the sort dominates; Space O(n), output
+    public int[][] merge(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        LinkedList<int[]> output = new LinkedList<int[]>();
+        int min = intervals[0][0];
+        int max = intervals[0][1];
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] <= max) {
+                if (intervals[i][1] > max) {
+                    max = intervals[i][1];
+                }
+            } else {
+                output.add(new int[]{min, max});
+                min = intervals[i][0];
+                max = intervals[i][1];
+            }
+        }
+        output.add(new int[]{min, max});
+        return output.toArray(new int[output.size()][2]);
+    }
+
+
+
     //#######  SUBSETS  #######//
     // 78. Subsets (https://leetcode.com/problems/subsets/description/) - Medium [iterative-cascade]
     public List<List<Integer>> subsets(int[] nums) {
