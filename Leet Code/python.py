@@ -1147,6 +1147,25 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 56. Merge Intervals (https://leetcode.com/problems/merge-intervals/) - Medium - 2026-12-08 - 6m 07s [sort-and-sweep]
+class Solution:
+    '''
+    Time Complexity: O(n log n), the sort dominates; one linear sweep after it
+    Space Complexity: O(n), output + Timsort buffer
+    A: no hint, first try.
+    '''
+    def merge(self, intervals: list[list[int]]) -> list[list[int]]:
+        intervals.sort()
+        out = []
+        out.append(intervals[0])
+        for i in range(1, len(intervals)):
+            start, end = intervals[i]
+            if start <= out[-1][1]:
+                out[-1][1] = max(end, out[-1][1])
+            else:
+                out.append([start, end])
+        return out
+
 # 735. Asteroid Collision (https://leetcode.com/problems/asteroid-collision/) - Medium - 2026-12-07 - 24m 43s [stack]
 class Solution:
     '''
