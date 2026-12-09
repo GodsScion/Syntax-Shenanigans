@@ -1166,6 +1166,29 @@ class Solution:
                 out.append([start, end])
         return out
 
+# 56. Merge Intervals (https://leetcode.com/problems/merge-intervals/) - Medium - 2022-08-30 [sort-and-sweep, running min/max]
+class Solution:
+    '''
+    Time Complexity: O(n log n), the sort dominates
+    Space Complexity: O(n), output
+    Earlier LeetCode submission: tracks the open interval in two variables, flushes it on a gap and once at the end.
+    '''
+    def merge(self, intervals: List[List[int]]) -> List[List[int]]:
+        intervals.sort()
+        min = intervals[0][0]
+        max = intervals[0][1]
+        output = []
+        for i in range(1, len(intervals)):
+            if intervals[i][0] <= max:
+                if intervals[i][1] > max:
+                    max = intervals[i][1]
+            else:
+                output.append([min, max])
+                min = intervals[i][0]
+                max = intervals[i][1]
+        output.append([min, max])
+        return output
+
 # 735. Asteroid Collision (https://leetcode.com/problems/asteroid-collision/) - Medium - 2026-12-07 - 24m 43s [stack]
 class Solution:
     '''
