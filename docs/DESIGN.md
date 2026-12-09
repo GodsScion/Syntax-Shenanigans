@@ -130,9 +130,10 @@ prep repo from its schedule (phases, weekly rules, coding order, design order, i
 committed, sanitized and denylist-tested at export, so the build stays offline and nothing private ships.
 The page links each problem to LeetCode and, through the same `parseAll()`, to this site's solution page.
 
-Progress is client-only: one versioned localStorage key (`course-progress-v1`), validated in full on load and
-on import (bad stored values are moved to a `-backup` key, never overwritten silently), exportable as JSON.
-The rules (daily plan from the weekday, carry-over capped at 6, alternate Sundays off, due reviews from
-grades and intervals, streak) live in `site/src/lib/course.ts` as pure functions with `npm test`
-(`node --test`, no dependency); `course.astro` only renders and stores. Today's plan is frozen on first
-view so the next day can roll its unfinished items forward; past unopened days are planned from the rule.
+Progress is the owner's own `log.csv` (`YYYY-MM-DD,<problem id>,<A|B|C|D>`, one line per attempt), read in the
+browser at runtime and never bundled or committed (`log.csv` is gitignored). Chrome and Edge keep a file handle in
+IndexedDB and append lines in place (`site/src/lib/log-file.ts`); Safari and Firefox read a picked file, keep new
+lines in memory and offer a download. Without a file the page shows the course and timeline only. The rules (plan
+from the weekday, reviews due from grades and intervals, streak, alternate Sundays off) live in
+`site/src/lib/course.ts` as pure functions with `npm test`; due dates are tested for parity against the private
+`srs.py` on a synthetic fixture (`src/lib/parity.test.ts`). Nothing is stored in the browser except the file handle.

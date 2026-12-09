@@ -3,115 +3,115 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDays,
+  appendText,
   dueDate,
-  emptyProgress,
-  isProgress,
-  markDone,
-  minutesOf,
+  dueOn,
+  parseLog,
   planFor,
-  regrade,
-  unmarkDone,
-  MAX_CARRY,
+  startOf,
+  streak,
   type CourseData,
+  type Row,
 } from './course.ts';
+
+// Tests of behaviour removed with the localStorage store, and what covers each now:
+//  - validation rejects every malformed field: parseLog tests below (bad lines skipped, header, BOM); no stored JSON to validate.
+//  - re-tick adds no duplicate, uncheck removes the done attempt, regrade edits the done day: dropped, the log is append-only.
+//  - grade D is valid, comes back next day, and any grade change restarts: 'a change of grade restarts the schedule, D included'.
+//  - carry-over is capped, oldest first: dropped, an unfinished new problem stays first by itself ('plan: new problems in course order').
+//  - Sundays alternate between off and reviews plus quizzes: 'Sundays alternate between reviews and off'; quizzes need no log row.
+//  - past unopened days are planned from the weekday rule: every day is now planned from the log, see 'plan:' and the history tables.
 
 const intervals = { A: [14, 60], B: [7, 30], C: [2, 7, 30], D: [1, 3, 7, 30] };
 const data: CourseData = {
   weeks: 3,
   newByWeekday: [2, 1, 2, 1, 1, 3, 0],
-  designDays: [1, 3],
   intervals,
-  mocks: ['m1', 'm2', 'm3'],
-  problems: Array.from({ length: 30 }, (_, i) => ({ id: i + 1, w: Math.floor(i / 10) + 1 })),
-  design: Array.from({ length: 6 }, (_, i) => ({ id: i, w: Math.floor(i / 2) + 1 })),
+  problems: Array.from({ length: 30 }, (_, i) => ({ id: i + 1 })),
 };
 const MON = '2027-01-04';
+const row = (d: string, id: number, g: Row['g']): Row => ({ d, id: String(id), g });
 
-test('validation rejects every malformed field', () => {
-  const good = emptyProgress(MON);
-  assert.ok(isProgress(good));
-  const bad = [
-    { ...good, start: '2027-02-31' },
-    { ...good, v: 2 },
-    { ...good, items: { 'x:1': { hist: [] } } },
-    { ...good, items: { 'p:1': { hist: [{ d: MON, g: 'E' }] } } },
-    { ...good, items: { 'p:1': { done: 'soon', hist: [] } } },
-    { ...good, log: { [MON]: { plan: ['p:1', 'z:2'] } } },
-    { ...good, log: { [MON]: { min: 1441 } } },
-    { ...good, log: { [MON]: { min: Number.NaN } } },
-    { ...good, log: { [MON]: { note: 'x'.repeat(2001) } } },
-    { ...good, log: { notaday: {} } },
-    null,
-    [],
-  ];
-  for (const value of bad) {
-    assert.equal(isProgress(value), false, JSON.stringify(value));
-  }
+test('parses LF, CRLF, mixed endings, a BOM and a trailing blank line', () => {
+  const text = '﻿2030-03-04,704,B\r\n2030-03-05,1,A\n2030-03-06,2,C\r\n\r\n';
+  assert.deepEqual(parseLog(text), {
+    rows: [row('2030-03-04', 704, 'B'), row('2030-03-05', 1, 'A'), row('2030-03-06', 2, 'C')],
+    skipped: 0,
+  });
 });
 
-test('re-tick adds no duplicate, uncheck removes the done attempt, regrade edits the done day', () => {
-  const p = emptyProgress(MON);
-  markDone(p, 'p:1', MON, 'B');
-  markDone(p, 'p:1', MON, 'B');
-  assert.equal(p.items['p:1'].hist.length, 1);
-  p.items['p:1'].hist.push({ d: addDays(MON, 7), g: 'A' });
-  regrade(p, 'p:1', 'C');
-  assert.deepEqual(p.items['p:1'].hist, [{ d: MON, g: 'C' }, { d: addDays(MON, 7), g: 'A' }]);
-  unmarkDone(p, 'p:1');
-  assert.deepEqual(p.items['p:1'].hist, [{ d: addDays(MON, 7), g: 'A' }]);
-  assert.equal(dueDate(p.items['p:1'], intervals), undefined, 'not done: no review');
+test('a header row is ignored, other bad lines are counted', () => {
+  const { rows, skipped } = parseLog('date,problem,grade\n2030-03-04,704,B\n2026-02-31,5,A\n2030-03-04,5,E\nnonsense\n');
+  assert.equal(rows.length, 1);
+  assert.equal(skipped, 3);
+  assert.deepEqual(parseLog('2030-03-04,704\n'), { rows: [], skipped: 1 });
 });
 
-test('due dates count calendar days across DST', () => {
-  const p = emptyProgress('2027-03-01');
-  markDone(p, 'p:1', '2027-03-10', 'B'); // US DST starts 2027-03-14
-  assert.equal(dueDate(p.items['p:1'], intervals), '2027-03-17');
-  p.items['p:1'].hist.push({ d: '2027-03-17', g: 'B' });
-  assert.equal(dueDate(p.items['p:1'], intervals), '2027-04-16');
-  p.items['p:1'].hist.push({ d: '2027-04-16', g: 'C' });
-  assert.equal(dueDate(p.items['p:1'], intervals), '2027-04-18', 'a change restarts the schedule');
+test('an empty file has no rows and no complaints', () => {
+  assert.deepEqual(parseLog(''), { rows: [], skipped: 0 });
+  assert.deepEqual(parseLog('\r\n'), { rows: [], skipped: 0 });
 });
 
-test('grade D is valid, comes back next day, and any grade change restarts', () => {
-  const p = emptyProgress(MON);
-  markDone(p, 'p:1', MON, 'D');
-  assert.ok(isProgress(p));
-  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 1));
-  p.items['p:1'].hist.push({ d: addDays(MON, 1), g: 'D' }, { d: addDays(MON, 4), g: 'D' });
-  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 11));
-  p.items['p:1'].hist.push({ d: addDays(MON, 11), g: 'C' });
-  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 13), 'D to C restarts at C');
-  p.items['p:1'].hist.push({ d: addDays(MON, 13), g: 'D' });
-  assert.equal(dueDate(p.items['p:1'], intervals), addDays(MON, 14), 'C to D restarts');
+test('append keeps the file line ending and never edits existing text', () => {
+  const next = row('2030-03-11', 704, 'B');
+  assert.equal(appendText('', next), '2030-03-11,704,B\n');
+  assert.equal(appendText('2030-03-04,1,A\n', next), '2030-03-11,704,B\n');
+  assert.equal(appendText('2030-03-04,1,A\r\n', next), '2030-03-11,704,B\r\n');
+  assert.equal(appendText('2030-03-04,1,A\r\n2030-03-05,2,A', next), '\r\n2030-03-11,704,B\r\n', 'no trailing newline: finish the last line first');
+  assert.equal(appendText('a\r\nb\nc\r\n', next), '2030-03-11,704,B\r\n', 'mixed endings: follow the last one');
 });
 
-test('carry-over is capped, oldest first', () => {
-  const p = emptyProgress(MON);
-  const old = Array.from({ length: 9 }, (_, i) => `p:${i + 1}`);
-  p.log[MON] = { plan: old };
-  const tue = planFor(data, p, addDays(MON, 1));
-  assert.deepEqual(tue.ids.slice(0, MAX_CARRY), old.slice(0, MAX_CARRY));
-  assert.equal(tue.ids.filter((id) => id.startsWith('p:')).length, MAX_CARRY + 1);
+test('due dates count calendar days across DST and retire after the last step', () => {
+  const rows = [row('2027-03-10', 1, 'B')]; // US DST starts 2027-03-14
+  assert.equal(dueDate(rows, intervals), '2027-03-17');
+  rows.push(row('2027-03-17', 1, 'B'));
+  assert.equal(dueDate(rows, intervals), '2027-04-16');
+  rows.push(row('2027-04-16', 1, 'B'));
+  assert.equal(dueDate(rows, intervals), undefined, 'B has two steps');
 });
 
-test('Sundays alternate between off and reviews plus quizzes', () => {
-  const p = emptyProgress(MON);
-  const sun1 = addDays(MON, 6);
-  const sun2 = addDays(MON, 13);
-  markDone(p, 'p:1', addDays(MON, -1), 'C');
-  markDone(p, 'd:0', addDays(MON, 1));
-  const first = planFor(data, p, sun1);
+test('a change of grade restarts the schedule, D included', () => {
+  const rows = [row(MON, 1, 'D'), row(addDays(MON, 1), 1, 'D'), row(addDays(MON, 4), 1, 'D')];
+  assert.equal(dueDate(rows, intervals), addDays(MON, 11));
+  rows.push(row(addDays(MON, 11), 1, 'C'));
+  assert.equal(dueDate(rows, intervals), addDays(MON, 13), 'D to C restarts at C');
+  rows.push(row(addDays(MON, 13), 1, 'D'));
+  assert.equal(dueDate(rows, intervals), addDays(MON, 14), 'C to D restarts');
+});
+
+test('logging the same problem twice on one day counts as two steps, as srs.py does', () => {
+  assert.equal(dueDate([row(MON, 1, 'C'), row(MON, 1, 'C')], intervals), addDays(MON, 7));
+});
+
+test('plan: new problems in course order, an unfinished one stays first, reviews follow', () => {
+  const tue = addDays(MON, 1);
+  assert.deepEqual(planFor(data, [], tue, MON).ids, ['p:1']);
+  const rows = [row(MON, 1, 'C'), row(MON, 2, 'A')];
+  assert.deepEqual(planFor(data, rows, tue, MON).ids, ['p:3'], 'logged problems leave the new list');
+  assert.deepEqual(planFor(data, rows, addDays(MON, 2), MON).ids, ['p:3', 'p:4', 'r:1'], '1 is due 2 days after C');
+  assert.deepEqual(planFor(data, [...rows, row(tue, 3, 'B')], tue, MON).ids, ['p:3'], 'a problem logged today stays planned, so today shows it done');
+});
+
+test('a backlog of more than 6 reviews takes one new slot', () => {
+  const rows = Array.from({ length: 7 }, (_, i) => row(MON, 20 + i, 'D'));
+  const tue = planFor(data, rows, addDays(MON, 1), MON);
+  assert.equal(tue.ids.length, 7, 'Tuesday has 1 new, none left after the backlog cut');
+  assert.deepEqual(dueOn(rows, intervals, addDays(MON, 1)), rows.map((r) => r.id));
+});
+
+test('Sundays alternate between reviews and off', () => {
+  const rows = [row(addDays(MON, -1), 1, 'C')];
+  const first = planFor(data, rows, addDays(MON, 6), MON);
   assert.equal(first.off, false);
-  assert.ok(first.ids.includes('r:1') && first.ids.includes('q:0'));
-  assert.ok(!first.ids.some((id) => id.startsWith('p:')), 'no new problems on Sunday');
-  assert.deepEqual(planFor(data, p, sun2), { ids: [], off: true });
+  assert.deepEqual(first.ids, ['r:1']);
+  assert.deepEqual(planFor(data, rows, addDays(MON, 13), MON), { ids: [], off: true });
 });
 
-test('past unopened days are planned from the weekday rule', () => {
-  const p = emptyProgress(MON);
-  const tue = planFor(data, p, addDays(MON, 1));
-  assert.deepEqual(tue.ids, ['p:1', 'd:0']);
-  assert.equal(minutesOf(tue.ids), 95);
-  const sat = planFor(data, p, addDays(MON, 5));
-  assert.deepEqual(sat.ids, ['p:1', 'p:2', 'p:3', 'm:1']);
+test('start is the first logged day, streak ends today or yesterday', () => {
+  const rows = [row('2027-01-02', 1, 'A'), row('2027-01-03', 2, 'A'), row('2027-01-05', 3, 'A')];
+  assert.equal(startOf(rows, MON), '2027-01-02');
+  assert.equal(startOf([], MON), MON);
+  assert.equal(streak(rows, '2027-01-05'), 1);
+  assert.equal(streak(rows, '2027-01-04'), 2, 'today not logged yet: counts back from yesterday');
+  assert.equal(streak(rows, '2027-01-07'), 0);
 });

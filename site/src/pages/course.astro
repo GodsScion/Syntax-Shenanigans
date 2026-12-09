@@ -27,18 +27,15 @@ const intervalText = (g: string) => `${(course.intervals as Record<string, numbe
 const clientData = JSON.stringify({
   weeks: course.weeks,
   newByWeekday: course.newByWeekday,
-  designDays: course.designDays,
   intervals: course.intervals,
-  mocks: course.mocks,
   phases: course.phases.map((ph) => ({ name: ph.name, end: ph.endWeek })),
   problems: course.problems.map((p) => ({ id: p.id, t: p.title, w: p.week, u: lcUrl(p), s: solved.get(p.id) ?? '' })),
-  design: course.design.map((t) => ({ id: t.id, t: t.title, w: t.week })),
 }).replace(/</g, '\\u003c');
 ---
 
 <Base
   title="Interview prep course"
-  description={`A free ${course.weeks}-week interview prep course: ${course.problems.length} coding problems in pattern rounds, ${course.design.length} system design topics, weekly mocks, spaced repetition and progress kept in your browser.`}
+  description={`A free ${course.weeks}-week interview prep course: ${course.problems.length} coding problems in pattern rounds, ${course.design.length} system design topics, weekly mocks, spaced repetition, and progress read from your own log.csv.`}
 >
   <div class="shell pt-stack pb-stack">
     <header class="max-w-[62ch]">
@@ -47,7 +44,7 @@ const clientData = JSON.stringify({
       <p class="prose mt-5">
         {course.problems.length} coding problems in rounds across every pattern, {course.design.length} system
         design topics, a mock or round drill every Saturday, and spaced re-solves so nothing fades. Progress is
-        saved only in this browser; export it to move devices.
+        read from your own log.csv, a file this site never uploads or stores.
       </p>
       <nav class="mt-6 flex flex-wrap gap-2" aria-label="Course sections">
         <a class="btn" href="#today">Today</a>
@@ -61,19 +58,32 @@ const clientData = JSON.stringify({
     </header>
 
     <noscript>
-      <p class="callout mt-stack">Progress tracking needs JavaScript; the course itself reads fine without it.</p>
+      <p class="callout mt-stack">Progress needs JavaScript; the course itself reads fine without it.</p>
     </noscript>
 
-    <!-- Today -->
-    <section id="today" class="glass mt-stack p-5 sm:p-7" aria-labelledby="today-h" data-js hidden>
-      <p id="storage-notice" class="callout mb-4 text-sm" role="alert" hidden></p>
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="today-h" class="text-2xl">Today</h2>
-        <label class="flex items-center gap-2 text-sm text-fg-muted">
-          Day
-          <input class="field" id="day" type="date" />
+    <!-- Your log -->
+    <section id="log" class="glass mt-stack p-5 sm:p-7" aria-labelledby="log-h" data-js hidden>
+      <h2 id="log-h" class="text-2xl">Your progress</h2>
+      <p class="prose mt-2 max-w-[62ch] text-sm">
+        Progress comes from your own <code>log.csv</code>, one line per attempt: <code>2030-03-04,704,B</code>
+        (date, LeetCode number, grade). The file stays on your device; this page reads it in your browser and uploads nothing.
+        Without a file the course and timeline still work, just with no progress.
+      </p>
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <button type="button" class="btn" id="connect" hidden>Connect log.csv</button>
+        <button type="button" class="btn" id="reconnect" hidden>Reconnect</button>
+        <label class="btn" id="pick" hidden>
+          Open log.csv
+          <input hidden type="file" id="file" accept=".csv,text/csv" />
         </label>
+        <button type="button" class="btn btn-quiet" id="download" hidden>Download updated log.csv</button>
       </div>
+      <p class="meta mt-3" id="log-status" role="status"></p>
+    </section>
+
+    <!-- Today -->
+    <section id="today" class="glass mt-stack p-5 sm:p-7" aria-labelledby="today-h" hidden>
+      <h2 id="today-h" class="text-2xl">Today</h2>
       <p class="meta tnum mt-1" id="today-meta"></p>
       <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div>
@@ -83,15 +93,21 @@ const clientData = JSON.stringify({
         </div>
         <form id="today-log" class="flex flex-col gap-3 text-sm">
           <label class="flex flex-col gap-1">
-            Minutes spent
-            <input class="field" id="log-min" type="number" min="0" max="1440" inputmode="numeric" />
+            Problem number
+            <input class="field" id="log-id" type="number" min="1" inputmode="numeric" required />
           </label>
           <label class="flex flex-col gap-1">
-            Note
-            <textarea class="field course-note" id="log-note" rows="3" maxlength="2000"></textarea>
+            Grade
+            <select class="field" id="log-grade" required>
+              <option value="">Grade</option>
+              <option>A</option>
+              <option>B</option>
+              <option>C</option>
+              <option>D</option>
+            </select>
           </label>
+          <button type="submit" class="btn">Log today's attempt</button>
           <p class="meta" id="streak"></p>
-          <p class="meta" id="save-status" role="status"></p>
         </form>
       </div>
     </section>
@@ -100,10 +116,6 @@ const clientData = JSON.stringify({
     <section id="timeline" class="pt-stack" aria-labelledby="timeline-h">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <h2 id="timeline-h" class="text-2xl">Timeline</h2>
-        <label class="flex items-center gap-2 text-sm text-fg-muted" data-js hidden>
-          Start date
-          <input class="field" id="start" type="date" />
-        </label>
       </div>
       <div class="tl-scroll mt-5" id="tl-scroll" tabindex="0" role="group" aria-label="Course timeline, scrolls sideways">
         <div class="tl" style={`--weeks:${course.weeks}`}>
@@ -214,19 +226,13 @@ const clientData = JSON.stringify({
                       .filter((p) => p.week === w)
                       .map((p) => (
                         <li class="course-item">
-                          <input type="checkbox" id={`c-p-${p.id}-${w}`} data-item={`p:${p.id}`} />
+                          <input type="checkbox" id={`c-p-${p.id}-${w}`} data-item={p.id} disabled />
                           <label for={`c-p-${p.id}-${w}`} class="min-w-0 flex-1">
                             <span class="tnum text-fg-subtle">{p.id}.</span> {p.title}
                             <span class="meta block">{p.pattern}</span>
                           </label>
                           {p.difficulty && <DifficultyBadge difficulty={p.difficulty as Difficulty} />}
-                          <select class="field course-grade" data-grade={`p:${p.id}`} aria-label={`Grade for ${p.title}`}>
-                            <option value="">Grade</option>
-                            <option>A</option>
-                            <option>B</option>
-                            <option>C</option>
-                            <option>D</option>
-                          </select>
+                          <span class="meta tnum" data-grade={p.id} />
                           {lcUrl(p) && (
                             <a class="link-underline text-sm" href={lcUrl(p)} target="_blank" rel="noopener noreferrer">
                             LeetCode <ExternalIcon />
@@ -248,18 +254,16 @@ const clientData = JSON.stringify({
                       .filter((t) => t.week === w)
                       .map((t) => (
                         <li class="course-item">
-                          <input type="checkbox" id={`c-d-${t.id}-${w}`} data-item={`d:${t.id}`} />
-                          <label for={`c-d-${t.id}-${w}`} class="flex-1">
+                          <span class="flex-1">
                             <a class="link-underline" href={`#topic-${t.id}`}>{t.title}</a>
-                          </label>
+                          </span>
                         </li>
                       ))}
                   </ul>
                   <h3 class="eyebrow mt-5">Saturday</h3>
                   <ul class="course-list mt-2">
                     <li class="course-item">
-                      <input type="checkbox" id={`c-m-${w}`} data-item={`m:${w}`} />
-                      <label for={`c-m-${w}`} class="flex-1">{course.mocks[w - 1]}</label>
+                      <span class="flex-1">{course.mocks[w - 1]}</span>
                     </li>
                   </ul>
                 </div>
@@ -313,30 +317,23 @@ const clientData = JSON.stringify({
     </section>
 
     <!-- History -->
-    <section id="history" class="pt-stack" aria-labelledby="history-h" data-js hidden>
+    <section id="history" class="pt-stack" aria-labelledby="history-h" hidden>
       <h2 id="history-h" class="text-2xl">Planned vs done</h2>
       <div class="mt-5 grid gap-5 lg:grid-cols-2">
         <div class="glass p-5 sm:p-7">
           <h3 class="text-lg">By week</h3>
           <table class="course-table mt-3">
-            <thead><tr><th scope="col">Week</th><th scope="col">Items done / planned</th><th scope="col">Minutes done / planned</th></tr></thead>
+            <thead><tr><th scope="col">Week</th><th scope="col">Problems done / planned</th></tr></thead>
             <tbody id="week-history"></tbody>
           </table>
         </div>
         <div class="glass p-5 sm:p-7">
           <h3 class="text-lg">By day</h3>
           <table class="course-table mt-3">
-            <thead><tr><th scope="col">Day</th><th scope="col">Items</th><th scope="col">Minutes</th><th scope="col">Note</th></tr></thead>
+            <thead><tr><th scope="col">Day</th><th scope="col">Problems done / planned</th></tr></thead>
             <tbody id="day-history"></tbody>
           </table>
         </div>
-      </div>
-      <div class="mt-5 flex flex-wrap items-center gap-2">
-        <button type="button" class="btn" id="export">Export progress</button>
-        <button type="button" class="btn btn-quiet" id="import-btn">Import progress</button>
-        <input hidden type="file" id="import" accept="application/json,.json" />
-        <button type="button" class="btn btn-quiet" id="reset">Reset</button>
-        <p class="meta" id="io-status" role="status"></p>
       </div>
     </section>
   </div>
@@ -345,165 +342,55 @@ const clientData = JSON.stringify({
 
   <script>
     import {
-      STORAGE_KEY,
-      MAX_IMPORT_BYTES,
-      MAX_NOTE,
       MINUTES,
       iso,
-      isDay,
       addDays,
       daysBetween,
       weekOf,
-      emptyProgress,
-      isProgress,
-      markDone,
-      unmarkDone,
-      regrade,
-      logReview,
-      unlogReview,
-      target,
-      planDone,
+      parseLog,
+      appendText,
+      isLoggable,
+      startOf,
       planFor,
+      planDone,
+      doneOn,
       minutesOf,
       streak,
       plural,
-      doneOn,
       type CourseData,
       type Grade,
-      type Progress,
+      type Row,
     } from '../lib/course.ts';
+    import { canWriteInPlace, savedHandle, pickHandle, permission, readText, appendRow } from '../lib/log-file.ts';
 
     interface Data extends CourseData {
       phases: { name: string; end: number }[];
       problems: { id: number; t: string; w: number; u: string; s: string }[];
-      design: { id: number; t: string; w: number }[];
     }
 
     const data: Data = JSON.parse(document.getElementById('course-data')!.textContent!);
     const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
     const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-    const saveStatus = $('save-status');
-    const notice = $('storage-notice');
+    const logStatus = $('log-status');
+    const show = (id: string, on: boolean) => ($(id).hidden = !on);
 
     let today = iso(new Date());
-    /** The day being viewed and logged; today unless the learner picks a past day. */
-    let day = today;
+    let rows: Row[] = [];
+    let start = today;
+    let handle: Awaited<ReturnType<typeof savedHandle>>;
+    /** Without a file handle: the whole file as read, plus what was logged since (download to keep). */
+    let memoryText = '';
 
-    function load(): Progress {
-      let raw: string | null = null;
-      try {
-        raw = localStorage.getItem(STORAGE_KEY);
-      } catch {
-        notice.textContent = 'This browser blocks storage: progress will not be saved.';
-        notice.hidden = false;
-        return emptyProgress(today);
-      }
-      if (raw === null) {
-        return emptyProgress(today);
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (isProgress(parsed)) {
-          return parsed;
-        }
-      } catch {
-        /* falls through to the backup below */
-      }
-      try {
-        localStorage.setItem(`${STORAGE_KEY}-backup`, raw);
-      } catch {
-        /* the notice below still tells the learner */
-      }
-      notice.textContent = `Saved progress was unreadable, so it was kept under "${STORAGE_KEY}-backup" and the course started fresh.`;
-      notice.hidden = false;
-      return emptyProgress(today);
-    }
-
-    let state = load();
-
-    function save() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        saveStatus.textContent = '';
-      } catch {
-        saveStatus.textContent = 'Not saved: this browser refused storage. Export to keep your progress.';
-      }
-    }
-
-    const isDone = (id: string) => !!state.items[id]?.done;
-    const gradeOf = (id: string) => {
-      const item = state.items[id];
-      return item?.hist.find((a) => a.d === item.done)?.g ?? '';
-    };
-    const asGrade = (value: string) => (value || undefined) as Grade | undefined;
+    const lastGrade = (id: number) => rows.findLast((r) => r.id === String(id))?.g ?? '';
 
     function label(id: string): string {
       const n = Number(id.slice(2));
-      const problem = () => data.problems.find((x) => x.id === n)?.t ?? '';
-      const topic = () => data.design.find((x) => x.id === n)?.t ?? '';
-      switch (id[0]) {
-        case 'p':
-          return `New: ${n}. ${problem()}`;
-        case 'r':
-          return `Review: ${n}. ${problem()}`;
-        case 'd':
-          return `Design: ${topic()}`;
-        case 'q':
-          return `Quiz: ${topic()}`;
-        default:
-          return `Saturday: ${data.mocks[n - 1] ?? ''}`;
-      }
-    }
-
-    /** The plan for a day; today's is frozen on first view so tomorrow can roll its leftovers forward. */
-    function plan(d: string) {
-      const result = planFor(data, state, d);
-      if (d === today && !state.log[d]?.plan) {
-        (state.log[d] ??= {}).plan = result.ids;
-        save();
-      }
-      return result;
-    }
-
-    function toggle(id: string, on: boolean, grade: Grade | undefined, d: string) {
-      const t = target(id);
-      if (id[0] === 'r' || id[0] === 'q') {
-        if (on) {
-          logReview(state, t, d, grade);
-        } else {
-          unlogReview(state, t, d);
-        }
-      } else if (on) {
-        markDone(state, t, d, grade);
-      } else {
-        unmarkDone(state, t);
-      }
-    }
-
-    function setGrade(id: string, grade: Grade | undefined, d: string) {
-      const t = target(id);
-      if (id[0] === 'r') {
-        logReview(state, t, d, grade);
-      } else if (isDone(t)) {
-        regrade(state, t, grade);
-      } else if (grade) {
-        markDone(state, t, d, grade);
-      }
-    }
-
-    function gradeSelect(name: string, value: string): HTMLSelectElement {
-      const select = document.createElement('select');
-      select.className = 'field course-grade';
-      select.setAttribute('aria-label', `Grade for ${name}`);
-      for (const g of ['', 'A', 'B', 'C', 'D']) {
-        select.add(new Option(g || 'Grade', g));
-      }
-      select.value = value;
-      return select;
+      const title = data.problems.find((x) => x.id === n)?.t ?? '';
+      return `${id[0] === 'p' ? 'New' : 'Review'}: ${n}. ${title}`;
     }
 
     function renderToday() {
-      const { ids, off } = plan(day);
+      const { ids, off } = planFor(data, rows, today, start);
       const list = $('today-plan');
       list.replaceChildren();
       for (const id of ids) {
@@ -512,7 +399,8 @@ const clientData = JSON.stringify({
         const box = document.createElement('input');
         box.type = 'checkbox';
         box.id = `t-${id}`;
-        box.checked = planDone(state, id, day);
+        box.disabled = true;
+        box.checked = planDone(rows, id, today);
         const lab = document.createElement('label');
         lab.htmlFor = box.id;
         lab.className = 'min-w-0 flex-1';
@@ -521,76 +409,67 @@ const clientData = JSON.stringify({
         mins.className = 'meta tnum';
         mins.textContent = `${MINUTES[id[0] as keyof typeof MINUTES]} min`;
         li.append(box, lab, mins);
-        const t = target(id);
-        let select: HTMLSelectElement | undefined;
-        if (t.startsWith('p:')) {
-          const attempt = state.items[t]?.hist.find((a) => a.d === day);
-          select = gradeSelect(label(id), attempt?.g ?? '');
-          select.addEventListener('change', () => {
-            setGrade(id, asGrade(select!.value), day);
-            save();
-            render();
-          });
-          li.append(select);
-          const p = data.problems.find((x) => `p:${x.id}` === t);
-          if (p && (p.s || p.u)) {
-            const a = document.createElement('a');
-            a.className = 'link-underline text-sm';
-            a.href = p.s || p.u;
-            a.textContent = p.s ? 'Solution' : 'LeetCode';
-            li.append(a);
-          }
+        if (box.checked) {
+          const grade = document.createElement('span');
+          grade.className = 'meta tnum';
+          grade.textContent = rows.findLast((r) => r.d === today && r.id === id.slice(2))!.g;
+          li.append(grade);
+        } else {
+          li.append(gradeSelect(label(id), (g) => logAttempt(id.slice(2), g)));
         }
-        box.addEventListener('change', () => {
-          toggle(id, box.checked, asGrade(select?.value ?? ''), day);
-          save();
-          render();
-        });
+        const p = data.problems.find((x) => `${x.id}` === id.slice(2));
+        if (p && (p.s || p.u)) {
+          const a = document.createElement('a');
+          a.className = 'link-underline text-sm';
+          a.href = p.s || p.u;
+          a.textContent = p.s ? 'Solution' : 'LeetCode';
+          li.append(a);
+        }
         list.append(li);
       }
-      $('today-off').hidden = !off;
-      $('today-h').textContent = day === today ? 'Today' : `Logging ${fmt.format(new Date(`${day}T00:00`))}`;
-      const week = weekOf(state.start, day);
-      $('today-meta').textContent =
-        week === 0
-          ? `Course starts ${state.start}`
-          : week > data.weeks
-            ? 'Course complete: reviews only'
-            : `Week ${week} of ${data.weeks}`;
-      const done = ids.filter((id) => planDone(state, id, day));
+      show('today-off', off);
+      const week = weekOf(start, today);
+      $('today-meta').textContent = week > data.weeks ? 'Course complete: reviews only' : `Week ${week} of ${data.weeks}`;
+      const done = ids.filter((id) => planDone(rows, id, today));
       $('today-total').textContent = off
         ? ''
-        : `Planned ${minutesOf(ids)} min, ${plural(ids.length, 'item')} · done ${minutesOf(done)} min, ${plural(done.length, 'item')} · logged ${state.log[day]?.min ?? 0} min`;
-      $('streak').textContent = `Streak: ${plural(streak(state, today), 'day')}`;
-      const dayInput = $<HTMLInputElement>('day');
-      dayInput.value = day;
-      dayInput.max = today;
-      dayInput.min = state.start < today ? state.start : today;
-      $<HTMLInputElement>('log-min').value = String(state.log[day]?.min ?? '');
-      $<HTMLTextAreaElement>('log-note').value = state.log[day]?.note ?? '';
+        : `Planned ${minutesOf(ids)} min, ${plural(ids.length, 'problem')} · done ${minutesOf(done)} min, ${plural(done.length, 'problem')}`;
+      $('streak').textContent = `Streak: ${plural(streak(rows, today), 'day')}`;
+    }
+
+    function gradeSelect(name: string, onGrade: (grade: Grade) => void): HTMLSelectElement {
+      const select = document.createElement('select');
+      select.className = 'field course-grade';
+      select.setAttribute('aria-label', `Log a grade for ${name}`);
+      for (const g of ['', 'A', 'B', 'C', 'D']) {
+        select.add(new Option(g || 'Log as', g));
+      }
+      select.addEventListener('change', () => {
+        if (select.value) {
+          onGrade(select.value as Grade);
+        }
+      });
+      return select;
     }
 
     function renderCourse() {
+      const logged = new Set(rows.map((r) => r.id));
       for (const box of document.querySelectorAll<HTMLInputElement>('input[data-item]')) {
-        box.checked = isDone(box.dataset.item!);
+        box.checked = logged.has(box.dataset.item!);
       }
-      for (const sel of document.querySelectorAll<HTMLSelectElement>('select[data-grade]')) {
-        sel.value = gradeOf(sel.dataset.grade!);
+      for (const el of document.querySelectorAll<HTMLElement>('[data-grade]')) {
+        el.textContent = lastGrade(Number(el.dataset.grade));
       }
-      const ratio = (ids: string[]) => (ids.length ? ids.filter(isDone).length / ids.length : 0);
-      const weekIds = (w: number) => [
-        ...data.problems.filter((p) => p.w === w).map((p) => `p:${p.id}`),
-        ...data.design.filter((t) => t.w === w).map((t) => `d:${t.id}`),
-        `m:${w}`,
-      ];
-      const current = weekOf(state.start, today);
+      const ratio = (ids: number[]) => (ids.length ? ids.filter((id) => logged.has(String(id))).length / ids.length : 0);
+      const weekIds = (w: number) => data.problems.filter((p) => p.w === w).map((p) => p.id);
+      const current = weekOf(start, today);
       for (let w = 1; w <= data.weeks; w++) {
         const r = ratio(weekIds(w));
         for (const el of document.querySelectorAll<HTMLProgressElement>(`[data-week-progress="${w}"]`)) {
           el.value = r;
         }
         document.querySelector<HTMLElement>(`[data-week-fill="${w}"]`)!.style.width = `${Math.round(r * 100)}%`;
-        const date = fmt.format(new Date(`${addDays(state.start, (w - 1) * 7)}T00:00`));
+        const date = fmt.format(new Date(`${addDays(start, (w - 1) * 7)}T00:00`));
         for (const el of document.querySelectorAll(`[data-week-date="${w}"]`)) {
           el.textContent = date;
         }
@@ -603,31 +482,30 @@ const clientData = JSON.stringify({
         }
       }
       placeHere(current);
-      let start = 1;
+      let first = 1;
       data.phases.forEach((ph, i) => {
-        const ids: string[] = [];
-        for (let w = start; w <= ph.end; w++) {
+        const ids: number[] = [];
+        for (let w = first; w <= ph.end; w++) {
           ids.push(...weekIds(w));
         }
         document.querySelector<HTMLProgressElement>(`[data-phase-progress="${i}"]`)!.value = ratio(ids);
-        start = ph.end + 1;
+        first = ph.end + 1;
       });
-      $<HTMLInputElement>('start').value = state.start;
     }
 
     /** Line through the bar at today's position; label centred above the phase row, kept inside the timeline. */
     function placeHere(current: number) {
       const line = $('tl-here');
       const label = $('tl-here-label');
-      const show = current >= 1 && current <= data.weeks;
-      line.hidden = !show;
-      label.hidden = !show;
-      if (!show) {
+      const on = current >= 1 && current <= data.weeks;
+      line.hidden = !on;
+      label.hidden = !on;
+      if (!on) {
         return;
       }
       const cellEl = document.querySelector<HTMLElement>(`.tl-week[data-week="${current}"]`)!;
       const seg = cellEl.querySelector<HTMLElement>('.tl-seg')!;
-      const x = cellEl.offsetLeft + (cellEl.offsetWidth * ((daysBetween(state.start, today) % 7) + 0.5)) / 7;
+      const x = cellEl.offsetLeft + (cellEl.offsetWidth * ((daysBetween(start, today) % 7) + 0.5)) / 7;
       line.style.left = `${x}px`;
       line.style.top = `${seg.offsetTop - 3}px`; // seg's offsetParent is .tl
       line.style.height = `${seg.offsetHeight + 6}px`;
@@ -636,16 +514,14 @@ const clientData = JSON.stringify({
       const width = (label.offsetParent as HTMLElement).clientWidth;
       label.style.left = `${Math.min(Math.max(x, half), width - half)}px`;
     }
-    window.addEventListener('resize', () => placeHere(weekOf(state.start, today)));
+    window.addEventListener('resize', () => placeHere(weekOf(start, today)));
 
     function scrollTimelineToNow() {
       const cell = document.querySelector<HTMLElement>('.tl-week[aria-current]');
       const box = $('tl-scroll');
-      if (cell) {
-        // Only scroll when the current week is off-screen, so the start (W1) is never clipped needlessly.
-        if (cell.offsetLeft + cell.offsetWidth > box.clientWidth) {
-          box.scrollLeft = cell.offsetLeft - box.clientWidth / 2 + cell.offsetWidth / 2;
-        }
+      // Only scroll when the current week is off-screen, so the start (W1) is never clipped needlessly.
+      if (cell && cell.offsetLeft + cell.offsetWidth > box.clientWidth) {
+        box.scrollLeft = cell.offsetLeft - box.clientWidth / 2 + cell.offsetWidth / 2;
       }
     }
 
@@ -653,186 +529,172 @@ const clientData = JSON.stringify({
       row.insertCell().textContent = text;
     }
 
-    /** Planned for any past day: its frozen plan, or what the weekday rule would have planned. */
-    const plannedIds = (d: string) => state.log[d]?.plan ?? planFor(data, state, d).ids;
-
     function renderHistory() {
       const dayBody = $<HTMLTableSectionElement>('day-history');
       dayBody.replaceChildren();
-      const first = state.start < today ? state.start : today;
-      for (let d = today, n = 0; d >= first && n < 30; d = addDays(d, -1), n++) {
-        const planned = plannedIds(d);
-        const done = doneOn(state, d);
-        if (planned.length === 0 && done.length === 0 && !state.log[d]?.min) {
-          continue;
+      for (let d = today, n = 0; d >= start && n < 30; d = addDays(d, -1), n++) {
+        const planned = planFor(data, rows, d, start).ids.length;
+        const done = doneOn(rows, d).length;
+        if (planned > 0 || done > 0) {
+          const row = dayBody.insertRow();
+          cell(row, d);
+          cell(row, `${done} / ${planned}`);
         }
-        const row = dayBody.insertRow();
-        cell(row, d);
-        cell(row, `${done.length} / ${planned.length}`);
-        cell(row, `${state.log[d]?.min ?? 0} / ${minutesOf(planned)}`);
-        cell(row, state.log[d]?.note ?? '');
       }
       const weekBody = $<HTMLTableSectionElement>('week-history');
       weekBody.replaceChildren();
-      for (let w = Math.min(weekOf(state.start, today), data.weeks); w >= 1; w--) {
+      for (let w = Math.min(weekOf(start, today), data.weeks); w >= 1; w--) {
         let done = 0;
         let planned = 0;
-        let min = 0;
-        let plannedMin = 0;
-        for (let i = 0; i < 7; i++) {
-          const d = addDays(state.start, (w - 1) * 7 + i);
-          if (d > today) {
-            break;
-          }
-          const ids = plannedIds(d);
-          done += doneOn(state, d).length;
-          planned += ids.length;
-          min += state.log[d]?.min ?? 0;
-          plannedMin += minutesOf(ids);
+        for (let i = 0; i < 7 && addDays(start, (w - 1) * 7 + i) <= today; i++) {
+          const d = addDays(start, (w - 1) * 7 + i);
+          done += doneOn(rows, d).length;
+          planned += planFor(data, rows, d, start).ids.length;
         }
         const row = weekBody.insertRow();
         cell(row, `Week ${w}`);
         cell(row, `${done} / ${planned}`);
-        cell(row, `${min} / ${plannedMin}`);
       }
     }
 
     function render() {
+      start = startOf(rows, today);
       renderCourse();
       renderToday();
       renderHistory();
     }
 
-    for (const el of document.querySelectorAll<HTMLElement>('[data-js]')) {
-      el.hidden = false;
+    /** Takes log.csv text as the record: parse, show, and reveal Today and History. */
+    function load(text: string, note: string) {
+      const parsed = parseLog(text);
+      rows = parsed.rows;
+      const skipped = parsed.skipped ? ` ${plural(parsed.skipped, 'line')} could not be read and ${parsed.skipped === 1 ? 'was' : 'were'} ignored.` : '';
+      logStatus.textContent = `${plural(rows.length, 'attempt')} read from log.csv.${skipped} ${note}`.trim();
+      show('today', true);
+      show('history', true);
+      render();
+      scrollTimelineToNow();
     }
 
-    document.addEventListener('change', (event) => {
-      const el = event.target as HTMLElement;
-      if (el instanceof HTMLInputElement && el.dataset.item) {
-        const sel = document.querySelector<HTMLSelectElement>(`select[data-grade="${el.dataset.item}"]`);
-        toggle(el.dataset.item, el.checked, asGrade(sel?.value ?? ''), day);
-      } else if (el instanceof HTMLSelectElement && el.dataset.grade) {
-        setGrade(el.dataset.grade, asGrade(el.value), day);
+    const IN_PLACE = 'New attempts are added to the end of your file.';
+    const IN_MEMORY = 'This browser cannot write to a file you open, so new attempts are kept on this page only: download the updated log.csv and replace yours.';
+
+    async function loadFromHandle() {
+      load(await readText(handle!), IN_PLACE);
+      show('connect', false);
+      show('reconnect', false);
+    }
+
+    /** Connected or not, shows only the buttons that make sense now. */
+    function offerConnect(reconnect: boolean, note: string) {
+      show('connect', canWriteInPlace && !reconnect);
+      show('reconnect', reconnect);
+      show('pick', !canWriteInPlace);
+      logStatus.textContent = note;
+    }
+
+    async function useHandle(ask: boolean) {
+      if ((await permission(handle!, ask)) === 'granted') {
+        await loadFromHandle();
       } else {
+        offerConnect(!ask, ask ? 'Permission was not given, so log.csv is not connected.' : 'Welcome back: allow access to your log.csv to see your progress.');
+      }
+    }
+
+    async function logAttempt(id: string, grade: string) {
+      if (!isLoggable(id, grade)) {
+        logStatus.textContent = 'Enter a problem number and a grade A to D.';
         return;
       }
-      save();
-      render();
-    });
-
-    $('start').addEventListener('change', (event) => {
-      const value = (event.target as HTMLInputElement).value;
-      if (isDay(value)) {
-        state.start = value;
-        delete state.log[today]?.plan; // the week, and with it today's plan, depends on the start
-        save();
-        render();
-        scrollTimelineToNow();
+      const row: Row = { d: today, id, g: grade as Grade };
+      if (!handle) {
+        memoryText += appendText(memoryText, row);
+        load(memoryText, IN_MEMORY);
+        show('download', true);
+        return;
       }
-    });
-
-    $('day').addEventListener('change', (event) => {
-      const value = (event.target as HTMLInputElement).value;
-      day = isDay(value) && value <= today ? value : today;
-      renderToday();
-    });
-
-    $('log-min').addEventListener('input', (event) => {
-      const n = Number((event.target as HTMLInputElement).value);
-      (state.log[day] ??= {}).min = Number.isFinite(n) ? Math.min(Math.max(n, 0), 1440) : 0;
-      save();
-      renderHistory();
-      $('streak').textContent = `Streak: ${plural(streak(state, today), 'day')}`;
-    });
-
-    $('log-note').addEventListener('input', (event) => {
-      (state.log[day] ??= {}).note = (event.target as HTMLTextAreaElement).value.slice(0, MAX_NOTE);
-      save();
-      renderHistory();
-    });
-
-    // A tab left open past midnight moves to the new day when it is next looked at.
-    function refreshDate() {
-      const now = iso(new Date());
-      if (now !== today) {
-        if (day === today) {
-          day = now;
-        }
-        today = now;
-        render();
-        scrollTimelineToNow();
+      try {
+        await appendRow(handle, row);
+        await loadFromHandle();
+      } catch {
+        logStatus.textContent = 'Could not write to log.csv (is it open elsewhere, or was access taken away?). Nothing was logged.';
       }
     }
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        refreshDate();
+
+    $('connect').addEventListener('click', async () => {
+      try {
+        const picked = await pickHandle();
+        if (picked) {
+          handle = picked;
+          await useHandle(true);
+        }
+      } catch {
+        offerConnect(false, 'Could not open that file.');
       }
     });
-    window.addEventListener('focus', refreshDate);
+    $('reconnect').addEventListener('click', () => useHandle(true));
 
-    // Another tab saved: take its state rather than overwrite it later.
-    window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY) {
-        state = load();
-        render();
-      }
-    });
-
-    const status = $('io-status');
-    $('export').addEventListener('click', () => {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `course-progress-${today}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      status.textContent = 'Exported.';
-    });
-
-    $('import-btn').addEventListener('click', () => $('import').click());
-    $('import').addEventListener('change', async (event) => {
+    $<HTMLInputElement>('file').addEventListener('change', async (event) => {
       const input = event.target as HTMLInputElement;
       const file = input.files?.[0];
       input.value = '';
-      if (!file) {
-        return;
+      if (file) {
+        memoryText = await file.text();
+        show('download', false);
+        load(memoryText, IN_MEMORY);
       }
-      if (file.size > MAX_IMPORT_BYTES) {
-        status.textContent = 'That file is over 1 MB, so it is not a course progress export.';
-        return;
+    });
+
+    $('download').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([memoryText], { type: 'text/csv' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'log.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $('today-log').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const id = $<HTMLInputElement>('log-id');
+      const grade = $<HTMLSelectElement>('log-grade');
+      await logAttempt(id.value, grade.value);
+      id.value = '';
+      grade.value = '';
+    });
+
+    // Back on the tab: move past midnight, and re-read the file in case srs.py or another tab added lines.
+    async function refresh() {
+      today = iso(new Date());
+      if (handle && (await permission(handle, false)) === 'granted') {
+        try {
+          await loadFromHandle();
+          return;
+        } catch {
+          /* keep what is shown */
+        }
       }
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(await file.text());
-      } catch {
-        parsed = undefined;
-      }
-      if (!isProgress(parsed)) {
-        status.textContent = 'That file is not a course progress export.';
-        return;
-      }
-      if (!confirm('Replace the progress in this browser with the imported file?')) {
-        status.textContent = 'Import cancelled.';
-        return;
-      }
-      state = parsed;
-      save();
       render();
-      scrollTimelineToNow();
-      status.textContent = 'Imported.';
-    });
-
-    $('reset').addEventListener('click', () => {
-      if (confirm('Erase all course progress in this browser?')) {
-        state = emptyProgress(today);
-        save();
-        render();
-        status.textContent = 'Reset.';
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        refresh();
       }
     });
 
+    for (const el of document.querySelectorAll<HTMLElement>('[data-js]')) {
+      el.hidden = false;
+    }
+    offerConnect(false, '');
     render();
     scrollTimelineToNow();
+    if (canWriteInPlace) {
+      savedHandle()
+        .then((saved) => {
+          handle = saved;
+          return saved && useHandle(false);
+        })
+        .catch(() => offerConnect(false, 'Could not reopen the remembered file; connect it again.'));
+    }
   </script>
 </Base>

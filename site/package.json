@@ -9,7 +9,7 @@
     "check": "astro check",
     "verify": "node --experimental-strip-types scripts/verify-parse.ts",
     "new-problem": "node --experimental-strip-types scripts/new-problem.ts",
-    "test": "node --test src/lib/course.test.ts"
+    "test": "node --test src/lib/*.test.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "4.3.3",

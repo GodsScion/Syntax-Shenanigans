@@ -8,3 +8,6 @@ node_modules
 
 # Live state for local tooling: pids, ports and a session token. Never committed.
 .gstack/
+
+# The owner's real practice log never enters this repo; the course page reads it at runtime from the visitor's own file.
+log.csv

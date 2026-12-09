@@ -1119,11 +1119,6 @@
   .course-grade {
     width: 5.5rem;
   }
-  .course-note {
-    height: auto;
-    padding: 0.5rem 0.75rem;
-    line-height: 1.5;
-  }
   .course-table {
     width: 100%;
     border-collapse: collapse;
