@@ -1147,6 +1147,24 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 11. Container With Most Water (https://leetcode.com/problems/container-with-most-water/) - Medium - 2026-12-08 - 5m 11s [two-pointers]
+class Solution:
+    '''
+    Time Complexity: O(n), each step moves one pointer inward
+    Space Complexity: O(1)
+    B: cold review; wrote min(l, r) (indices, not heights), found only by running.
+    '''
+    def maxArea(self, height: list[int]) -> int:
+        area = 0
+        l, r = 0, len(height) - 1
+        while l < r:
+            area = max(area, min(height[l], height[r]) * (r - l))
+            if height[l] < height[r]:
+                l += 1
+            else:
+                r -= 1
+        return area
+
 # 56. Merge Intervals (https://leetcode.com/problems/merge-intervals/) - Medium - 2026-12-08 - 6m 07s [sort-and-sweep]
 class Solution:
     '''
