@@ -28,8 +28,11 @@ const clientData = JSON.stringify({
   weeks: course.weeks,
   newByWeekday: course.newByWeekday,
   intervals: course.intervals,
+  designDays: course.designDays,
+  mocks: course.mocks,
   phases: course.phases.map((ph) => ({ name: ph.name, end: ph.endWeek })),
   problems: course.problems.map((p) => ({ id: p.id, t: p.title, w: p.week, u: lcUrl(p), s: solved.get(p.id) ?? '' })),
+  design: course.design.map((t) => ({ id: t.id, t: t.title, w: t.week })),
 }).replace(/</g, '\\u003c');
 ---
 
@@ -343,7 +346,7 @@ const clientData = JSON.stringify({
   <script>
     import {
       MINUTES,
-      iso,
+      studyDay,
       addDays,
       daysBetween,
       weekOf,
@@ -366,6 +369,7 @@ const clientData = JSON.stringify({
     interface Data extends CourseData {
       phases: { name: string; end: number }[];
       problems: { id: number; t: string; w: number; u: string; s: string }[];
+      design: { id: number; t: string; w: number }[];
     }
 
     const data: Data = JSON.parse(document.getElementById('course-data')!.textContent!);
@@ -374,7 +378,8 @@ const clientData = JSON.stringify({
     const logStatus = $('log-status');
     const show = (id: string, on: boolean) => ($(id).hidden = !on);
 
-    let today = iso(new Date());
+    /** The study day srs.py logs under (Los Angeles, starting 04:00), so both tools write the same date. */
+    let today = studyDay();
     let rows: Row[] = [];
     let start = today;
     let handle: Awaited<ReturnType<typeof savedHandle>>;
@@ -385,12 +390,18 @@ const clientData = JSON.stringify({
 
     function label(id: string): string {
       const n = Number(id.slice(2));
+      if (id[0] === 'd') {
+        return `System design: topic ${n}, ${data.design.find((x) => x.id === n)?.t ?? ''}`;
+      }
+      if (id[0] === 'm') {
+        return `Saturday mock: ${data.mocks[n - 1] ?? ''}`;
+      }
       const title = data.problems.find((x) => x.id === n)?.t ?? '';
       return `${id[0] === 'p' ? 'New' : 'Review'}: ${n}. ${title}`;
     }
 
     function renderToday() {
-      const { ids, off } = planFor(data, rows, today, start);
+      const { ids, extras, off } = planFor(data, rows, today, start);
       const list = $('today-plan');
       list.replaceChildren();
       for (const id of ids) {
@@ -425,6 +436,18 @@ const clientData = JSON.stringify({
           a.textContent = p.s ? 'Solution' : 'LeetCode';
           li.append(a);
         }
+        list.append(li);
+      }
+      for (const id of extras) {
+        const li = document.createElement('li');
+        li.className = 'course-item';
+        const lab = document.createElement('span');
+        lab.className = 'min-w-0 flex-1';
+        lab.textContent = label(id);
+        const mins = document.createElement('span');
+        mins.className = 'meta tnum';
+        mins.textContent = `${MINUTES[id[0] as keyof typeof MINUTES]} min`;
+        li.append(lab, mins);
         list.append(li);
       }
       show('today-off', off);
@@ -665,7 +688,7 @@ const clientData = JSON.stringify({
 
     // Back on the tab: move past midnight, and re-read the file in case srs.py or another tab added lines.
     async function refresh() {
-      today = iso(new Date());
+      today = studyDay();
       if (handle && (await permission(handle, false)) === 'granted') {
         try {
           await loadFromHandle();

@@ -9,6 +9,7 @@ import {
   parseLog,
   planFor,
   startOf,
+  studyDay,
   streak,
   type CourseData,
   type Row,
@@ -28,6 +29,9 @@ const data: CourseData = {
   newByWeekday: [2, 1, 2, 1, 1, 3, 0],
   intervals,
   problems: Array.from({ length: 30 }, (_, i) => ({ id: i + 1 })),
+  designDays: [1, 3],
+  design: Array.from({ length: 6 }, (_, i) => ({ id: i, w: Math.floor(i / 2) + 1 })),
+  mocks: ['m1', 'm2', 'm3'],
 };
 const MON = '2027-01-04';
 const row = (d: string, id: number, g: Row['g']): Row => ({ d, id: String(id), g });
@@ -104,7 +108,7 @@ test('Sundays alternate between reviews and off', () => {
   const first = planFor(data, rows, addDays(MON, 6), MON);
   assert.equal(first.off, false);
   assert.deepEqual(first.ids, ['r:1']);
-  assert.deepEqual(planFor(data, rows, addDays(MON, 13), MON), { ids: [], off: true });
+  assert.deepEqual(planFor(data, rows, addDays(MON, 13), MON), { ids: [], extras: [], off: true });
 });
 
 test('start is the first logged day, streak ends today or yesterday', () => {
@@ -114,4 +118,23 @@ test('start is the first logged day, streak ends today or yesterday', () => {
   assert.equal(streak(rows, '2027-01-05'), 1);
   assert.equal(streak(rows, '2027-01-04'), 2, 'today not logged yet: counts back from yesterday');
   assert.equal(streak(rows, '2027-01-07'), 0);
+});
+
+test('design topic on Tuesday and Thursday, mock on Saturday, from the course week', () => {
+  assert.deepEqual(planFor(data, [], MON, MON).extras, []);
+  assert.deepEqual(planFor(data, [], addDays(MON, 1), MON).extras, ['d:0']);
+  assert.deepEqual(planFor(data, [], addDays(MON, 3), MON).extras, ['d:1']);
+  assert.deepEqual(planFor(data, [], addDays(MON, 5), MON).extras, ['m:1']);
+  assert.deepEqual(planFor(data, [], addDays(MON, 8), MON).extras, ['d:2'], 'week 2 Tuesday');
+  assert.deepEqual(planFor(data, [], addDays(MON, 5 + 21), MON).extras, [], 'no mock after the last week');
+});
+
+test('study day is the Los Angeles day starting at 04:00, as srs.py study_day()', () => {
+  assert.equal(studyDay(new Date('2026-12-08T11:59:00Z')), '2026-12-07', '03:59 PST is still yesterday');
+  assert.equal(studyDay(new Date('2026-12-08T12:00:00Z')), '2026-12-08', '04:00 PST starts the day');
+  assert.equal(studyDay(new Date('2027-07-08T10:59:00Z')), '2027-07-07', '03:59 PDT');
+  assert.equal(studyDay(new Date('2027-07-08T11:00:00Z')), '2027-07-08', '04:00 PDT');
+  assert.equal(studyDay(new Date('2026-12-08T07:30:00Z')), '2026-12-07', 'Tokyo afternoon is LA night');
+  assert.equal(studyDay(new Date('2027-03-14T11:30:00Z')), '2027-03-14', 'spring-forward day, 04:30 PDT (matches srs.py)');
+  assert.equal(studyDay(new Date('2027-11-07T10:30:00Z')), '2027-11-06', 'fall-back day, 02:30 PST (matches srs.py)');
 });

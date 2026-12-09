@@ -18,13 +18,19 @@ export interface CourseData {
   newByWeekday: number[];
   intervals: Record<Grade, number[]>;
   problems: { id: number }[];
+  designDays: number[];
+  design: { id: number; w: number }[];
+  mocks: string[];
 }
 export interface DayPlan {
+  /** Problems to log: `p:<id>` new, `r:<id>` review. */
   ids: string[];
+  /** The day's design topic `d:<id>` and Saturday mock `m:<week>`: shown, never tracked, the log has no line for them. */
+  extras: string[];
   off: boolean;
 }
 
-export const MINUTES = { p: 35, r: 10 } as const;
+export const MINUTES = { p: 35, r: 10, d: 60, m: 90 } as const;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const GRADE_RE = /^[ABCD]$/;
 
@@ -59,6 +65,28 @@ export function daysBetween(from: string, to: string): number {
 export function weekOf(start: string, day: string): number {
   const days = daysBetween(start, day);
   return days < 0 ? 0 : Math.floor(days / 7) + 1;
+}
+
+/**
+ * The study day srs.py logs under: America/Los_Angeles wall clock, the day starting at 04:00.
+ * Mirrors study_day(): subtract 4 h from the wall-clock time (not from the instant), keep its date.
+ */
+export function studyDay(now: Date = new Date()): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles',
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+    })
+      .formatToParts(now)
+      .map((p) => [p.type, Number(p.value)]),
+  );
+  const wall = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour - 4, parts.minute));
+  return wall.toISOString().slice(0, 10);
 }
 
 /** Monday = 0 … Sunday = 6, matching the exporter's weekday lists. */
@@ -151,19 +179,36 @@ export function dueOn(rows: Row[], intervals: Record<Grade, number[]>, day: stri
   return due.sort().map(([, id]) => id);
 }
 
+/** The design topic for a design day: the course week's topics in order, Tuesday's first. */
+function designFor(data: CourseData, day: string, start: string): string[] {
+  const slot = data.designDays.indexOf(weekday(day));
+  const topic = slot < 0 ? undefined : data.design.filter((t) => t.w === weekOf(start, day))[slot];
+  return topic ? [`d:${topic.id}`] : [];
+}
+
+/** Saturday's mock for the course week. */
+function mockFor(data: CourseData, day: string, start: string): string[] {
+  const week = weekOf(start, day);
+  return weekday(day) === 5 && week >= 1 && week <= data.weeks ? [`m:${week}`] : [];
+}
+
 /**
  * The day's plan, derived from the log alone: new problems in course order that had no attempt before
  * that day (so an unfinished one stays first), then the due reviews; alternate Sundays are off.
  */
 export function planFor(data: CourseData, rows: Row[], day: string, start: string): DayPlan {
   if (isOffDay(start, day)) {
-    return { ids: [], off: true };
+    return { ids: [], extras: [], off: true };
   }
   const seen = new Set(rows.filter((r) => r.d < day).map((r) => r.id));
   const reviews = dueOn(rows, data.intervals, day);
   const newCount = Math.max(data.newByWeekday[weekday(day)] - (reviews.length > 6 ? 1 : 0), 0);
   const fresh = data.problems.filter((q) => !seen.has(String(q.id))).slice(0, newCount);
-  return { ids: [...fresh.map((q) => `p:${q.id}`), ...reviews.map((id) => `r:${id}`)], off: false };
+  return {
+    ids: [...fresh.map((q) => `p:${q.id}`), ...reviews.map((id) => `r:${id}`)],
+    extras: [...designFor(data, day, start), ...mockFor(data, day, start)],
+    off: false,
+  };
 }
 
 /** Whether a plan item has an attempt logged on `day`. */
