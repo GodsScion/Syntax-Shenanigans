@@ -1147,6 +1147,60 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 253. Meeting Rooms II (https://neetcode.io/problems/meeting-schedule-ii) - Medium - 2026-12-09 - 7m 21s [start-end-sweep]
+from heapq import heapify, heappop
+class Solution:
+    '''
+    Time Complexity: O(n log n), heapify then n pops
+    Space Complexity: O(n)
+    C: watched the algorithm video (not the code) after the first-fit attempt.
+    Equal start and end: the ending meeting frees the room, so pop both.
+    '''
+    def minMeetingRooms(self, intervals: List[Interval]) -> int:
+        count, out = 0, 0
+        starts = []
+        ends = []
+        for interval in intervals:
+            starts.append(interval.start)
+            ends.append(interval.end)
+        heapify(starts)
+        heapify(ends)
+        while starts:
+            if starts[0] < ends[0]:
+                count += 1
+                heappop(starts)
+            elif starts[0] > ends[0]:
+                count -= 1
+                heappop(ends)
+            else:
+                heappop(starts)
+                heappop(ends)
+            out = max(out, count)
+        return out
+
+# 253. Meeting Rooms II (https://neetcode.io/problems/meeting-schedule-ii) - Medium - 2026-12-09 - 17m [first-fit]
+class Solution:
+    '''
+    Time Complexity: O(n*k), k rooms; O(n^2) worst case
+    Space Complexity: O(n)
+    Do not use in interview: correct but too slow for the count. Only useful if asked to return the room assignments.
+    '''
+    def minMeetingRooms(self, intervals: List[Interval]) -> int:
+        if len(intervals) == 0:
+            return 0
+        intervals.sort(key=lambda x: x.start)
+        rooms = []
+        for interval in intervals:
+            fitted = False
+            for room in rooms:
+                if interval.start >= room[-1].end:
+                    room.append(interval)
+                    fitted = True
+                    break
+            if not fitted:
+                rooms.append([interval])
+        return len(rooms)
+
 # 11. Container With Most Water (https://leetcode.com/problems/container-with-most-water/) - Medium - 2026-12-08 - 5m 11s [two-pointers]
 class Solution:
     '''
