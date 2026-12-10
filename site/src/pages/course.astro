@@ -457,7 +457,8 @@ const clientData = JSON.stringify({
       $('today-total').textContent = off
         ? ''
         : `Planned ${minutesOf(ids)} min, ${plural(ids.length, 'problem')} · done ${minutesOf(done)} min, ${plural(done.length, 'problem')}`;
-      $('streak').textContent = `Streak: ${plural(streak(rows, today), 'day')}`;
+      const { days, passesLeft } = streak(rows, today);
+      $('streak').textContent = `Streak: ${plural(days, 'day')} · ${plural(passesLeft, 'pass')} left this month`;
     }
 
     function gradeSelect(name: string, onGrade: (grade: Grade) => void): HTMLSelectElement {

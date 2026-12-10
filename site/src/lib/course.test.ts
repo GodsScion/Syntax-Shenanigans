@@ -115,9 +115,18 @@ test('start is the first logged day, streak ends today or yesterday', () => {
   const rows = [row('2027-01-02', 1, 'A'), row('2027-01-03', 2, 'A'), row('2027-01-05', 3, 'A')];
   assert.equal(startOf(rows, MON), '2027-01-02');
   assert.equal(startOf([], MON), MON);
-  assert.equal(streak(rows, '2027-01-05'), 1);
-  assert.equal(streak(rows, '2027-01-04'), 2, 'today not logged yet: counts back from yesterday');
-  assert.equal(streak(rows, '2027-01-07'), 0);
+  assert.deepEqual(streak(rows, '2027-01-05'), { days: 3, passesLeft: 1 }, 'Jan 4 missed: one pass');
+  assert.deepEqual(streak(rows, '2027-01-04'), { days: 2, passesLeft: 2 }, 'today not logged yet: counts back from yesterday');
+  assert.deepEqual(streak([], '2027-01-07'), { days: 0, passesLeft: 2 });
+});
+
+test('a missed Sunday is free; a third missed weekday in a month breaks the streak', () => {
+  // 2027-01-10 is a Sunday.
+  const days = ['2027-01-08', '2027-01-09', '2027-01-11'];
+  assert.deepEqual(streak(days.map((d, i) => row(d, i, 'A')), '2027-01-11'), { days: 3, passesLeft: 2 });
+  const gappy = ['2027-01-04', '2027-01-06', '2027-01-08', '2027-01-12', '2027-01-13'].map((d, i) => row(d, i, 'A'));
+  // Missed Jan 11 (pass 1), Jan 10 Sunday free, Jan 9 Sat (pass 2), Jan 7 Thu: no pass left.
+  assert.deepEqual(streak(gappy, '2027-01-13'), { days: 3, passesLeft: 0 });
 });
 
 test('design topic on Tuesday and Thursday, mock on Saturday, from the course week', () => {

@@ -225,16 +225,31 @@ export function minutesOf(ids: string[]): number {
   return ids.reduce((sum, id) => sum + MINUTES[id[0] as keyof typeof MINUTES], 0);
 }
 
-/** Days in a row, ending today or yesterday, with any logged attempt. */
-export function streak(rows: Row[], today: string): number {
+export const PASSES_PER_MONTH = 2;
+
+/**
+ * Logged days in a row, ending today or yesterday. A missed Sunday never breaks it;
+ * other missed days use a pass, PASSES_PER_MONTH per calendar month.
+ */
+export function streak(rows: Row[], today: string): { days: number; passesLeft: number } {
   const active = new Set(rows.map((r) => r.d));
+  const first = [...active].sort()[0];
+  const used = new Map<string, number>();
   let day = active.has(today) ? today : addDays(today, -1);
-  let count = 0;
-  while (active.has(day)) {
-    count++;
+  let days = 0;
+  while (first && day >= first) {
+    const month = day.slice(0, 7);
+    if (active.has(day)) {
+      days++;
+    } else if (weekday(day) !== 6) {
+      if ((used.get(month) ?? 0) >= PASSES_PER_MONTH) {
+        break;
+      }
+      used.set(month, (used.get(month) ?? 0) + 1);
+    }
     day = addDays(day, -1);
   }
-  return count;
+  return { days, passesLeft: PASSES_PER_MONTH - (used.get(today.slice(0, 7)) ?? 0) };
 }
 
 export function plural(n: number, word: string): string {
