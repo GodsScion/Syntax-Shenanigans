@@ -1154,6 +1154,7 @@ class LRUCache:
     Time Complexity: O(1) get and put
     Space Complexity: O(capacity)
     B: re-solve (solved LRU and LFU before); looked up OrderedDict syntax (move_to_end, popitem(last=False)).
+    Path: heap by time (self.time left over; lazy pops messy) -> deque (cannot move a middle key) -> OrderedDict.
     Pitfalls: self.time is unused. Interviewers often forbid OrderedDict; then use a hashmap + doubly linked list with sentinel head/tail.
     '''
 
