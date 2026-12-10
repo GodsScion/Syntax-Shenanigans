@@ -1147,6 +1147,41 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 1146. Snapshot Array (https://leetcode.com/problems/snapshot-array/) - Medium - 2026-12-09 - 52m 29s [per-index-history-binary-search]
+from bisect import bisect_left
+class SnapshotArray:
+    '''
+    Time Complexity: set O(1), snap O(1), get O(log k), k = changes recorded for that index
+    Space Complexity: O(number of set calls)
+    C: solved alone, tired (10 PM). 6m 58s full-copy snap: Memory Limit Exceeded. 22m history list, then ~30 min debugging the bisect.
+    Pitfalls: two sets in one snap must overwrite, not append. Last entry with snap <= snap_id is bisect_right(past, snap_id, key=...) - 1 (-1 means 0); bisect_left needs the extra fix-ups below.
+    '''
+
+    def __init__(self, length: int):
+        self.snap_id = 0
+        self.history = {}
+
+    def set(self, index: int, val: int) -> None:
+        if index not in self.history:
+            self.history[index] = [(self.snap_id, val)]
+        if self.history[index][-1][0] == self.snap_id:
+            self.history[index][-1] = (self.snap_id, val)
+        else:
+            self.history[index].append((self.snap_id, val))
+
+    def snap(self) -> int:
+        self.snap_id += 1
+        return self.snap_id - 1
+
+    def get(self, index: int, snap_id: int) -> int:
+        if index not in self.history:
+            return 0
+        past = self.history[index]
+        i = bisect_left(past, snap_id, key=lambda x: x[0])
+        if i == len(past) or past[i][0] > snap_id:
+            i -= 1
+        return past[i][1] if past[i][0] <= snap_id else 0
+
 # 146. LRU Cache (https://leetcode.com/problems/lru-cache/) - Medium - 2026-12-09 - 16m 15s [ordereddict]
 from collections import OrderedDict
 class LRUCache:
