@@ -1147,6 +1147,33 @@ class ListNode:
         self.val = x
         self.next = None
 
+# 146. LRU Cache (https://leetcode.com/problems/lru-cache/) - Medium - 2026-12-09 - 16m 15s [ordereddict]
+from collections import OrderedDict
+class LRUCache:
+    '''
+    Time Complexity: O(1) get and put
+    Space Complexity: O(capacity)
+    B: looked up OrderedDict syntax (move_to_end, popitem(last=False)).
+    Pitfalls: self.time is unused. Interviewers often forbid OrderedDict; then use a hashmap + doubly linked list with sentinel head/tail.
+    '''
+
+    def __init__(self, capacity: int):
+        self.time = 0
+        self.cache = OrderedDict()
+        self.limit = capacity
+        
+    def get(self, key: int) -> int:
+        if key in self.cache:
+            self.cache.move_to_end(key)
+            return self.cache[key]
+        return -1
+
+    def put(self, key: int, value: int) -> None:
+        self.cache[key] = value
+        self.cache.move_to_end(key)
+        if len(self.cache) > self.limit:
+            self.cache.popitem(last=False)
+
 # 253. Meeting Rooms II (https://neetcode.io/problems/meeting-schedule-ii) - Medium - 2026-12-09 - 7m 21s [start-end-sweep]
 from heapq import heapify, heappop
 class Solution:
